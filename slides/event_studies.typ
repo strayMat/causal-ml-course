@@ -5,7 +5,7 @@
 #show: codly-init
 #import "@preview/codly-languages:0.1.10": * // Code highlighting for Typst
 #codly(languages: codly-languages)
-#import "@preview/fletcher:0.5.5" as fletcher: diagram, edge, node // for dags
+#import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node // for dags
 
 // Fletcher bindings for touying
 #let fletcher-diagram = touying-reducer.with(reduce: fletcher.diagram, cover: fletcher.hide)

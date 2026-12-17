@@ -3,7 +3,7 @@
 #import "@preview/touying:0.6.1": *
 #import "@preview/embiggen:0.0.1": *
 #import "@preview/showybox:2.0.4": showybox
-#import "@preview/fletcher:0.5.5" as fletcher: diagram, edge, node // for dags
+#import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node // for dags
 
 #import themes.metropolis: *
 
@@ -345,7 +345,7 @@
       edge(A, Y, "->"),
     )
 
-    == $Y(1), Y(0) #rotate(-90deg)[$tack.r.double.not$] A$
+    == $Y(1), Y(0) #rotate(-90deg)[$tack.rr.not$] A$
 
     == Intervention is not random
     (with respect to the confounders)
@@ -366,7 +366,7 @@
       edge(A, Y, "->"),
     )
 
-    == $Y(1), Y(0) tack.t.double A$
+    == $Y(1), Y(0) tack.tt A$
 
     == Force random assignment of the intervention
   ]
@@ -590,7 +590,7 @@
   == Treatment assignment is as good as random given the covariates $X$
 
   #eq[
-    ${Y(1), Y(0)} tack.t.double A | X$
+    ${Y(1), Y(0)} tack.tt A | X$
   ]
 
   #align(center)[
@@ -615,7 +615,7 @@
   == Treatment assignment as good as random given the covariates $X$
 
   #eq[
-    ${Y(1), Y(0)} tack.t.double A | X$
+    ${Y(1), Y(0)} tack.tt A | X$
   ]
 
   - Equivalent to conditional independence on the propensity score: #linebreak() $e(X) \u{225D} PP(A=1|X)$ @rosenbaum1983central:

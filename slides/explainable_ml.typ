@@ -10,7 +10,7 @@
 #import "@preview/showybox:2.0.4": showybox
 
 // For DAGs (uncomment if needed, as in po_reminder_and_dags.typ)
-// #import "@preview/fletcher:0.5.5" as fletcher: diagram, edge, node
+// #import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node
 // #let fletcher-diagram = touying-reducer.with(reduce: fletcher.diagram, cover: fletcher.hide)
 
 #import themes.metropolis: *

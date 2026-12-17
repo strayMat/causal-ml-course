@@ -96,8 +96,8 @@
   - 2020-2023: PhD in statistics and informatics (SODA / scikit-learn inria team): #linebreak()
   #align(center)[_Causal inference with machine learning applied to clinical data_]
 
-  - Same time: Statistician during 5 years at Haute Autorité de santé (HAS)
-  - #alert[2025-]: Data analyst at Insee (Département des Études Économiques)
+  - 2020-2025: Applied stats at Haute Autorité de santé
+  - #alert[2025-]: Data analyst at Insee, Dpt des Études Économiques et Environnementales
 
   === More from the #alert[machine learning] than #alert[economics] culture
 ]
@@ -116,7 +116,7 @@
 
   - Basics and #alert[references for formal understanding]
 
-  - Focus on practical skills: #alert[coding] 👩‍💻
+  - Focus on practical skills: coding #alert[design of experiments] (still needed with AI) 👩‍💻
 ]
 
 #slide(title: "Course syllabus")[
@@ -153,12 +153,11 @@
 
   == Website
 
-  === Detailed syllabus: #link("https://straymat.github.io/causal-ml-course/syllabus.html")
+  #link("https://straymat.github.io/causal-ml-course/syllabus.html")
 
-  === Slides: #link("https://straymat.github.io/causal-ml-course/slides.html")
+  - Slides
 
-  === Practical sessions: #link("https://straymat.github.io/causal-ml-course/practical_sessions.html")
-
+  - Practical sessions
 ]
 
 #slide(title: "Today's program")[
@@ -166,7 +165,7 @@
   == #alert[Predictive inference] in high dimensions
   - Statistical learning basics
   - Regularized linear models for predictive inference
-  - Practice with scikit-learn
+  - Better understand the scikit-learn library
 
   #pause
 
@@ -502,11 +501,11 @@
   === Decomposition of the empirical risk of a fitted model $hat(f)$
 
   #h(1em)
-  #eq[
+  #eq(size: 1.1em)[
     $cal(E)(hat(f)) =
-    #rect(fill: c_bayes, inset: 15pt)[$underbrace(cal(E)(g), "Bayes error")$] +
-    #rect(fill: c_bias, inset: 15pt)[$underbrace(cal(E)(f^(star)) - cal(E)(g), "approximation error")$] +
-    #rect(fill: c_variance, inset: 15pt)[$underbrace(cal(E)(hat(f)) - cal(E)(f^(star)), "estimation error")$]$
+    #box(fill: c_bayes, inset: (x: 8pt, top: 8pt, bottom: 12pt))[$underbrace(cal(E)(g), "Bayes error")$] +
+    #box(fill: c_bias, inset: (x: 8pt, top: 8pt, bottom: 12pt))[$underbrace(cal(E)(f^(star)) - cal(E)(g), "approximation error")$] +
+    #box(fill: c_variance, inset: (x: 8pt, top: 8pt, bottom: 12pt))[$underbrace(cal(E)(hat(f)) - cal(E)(f^(star)), "estimation error")$]$
   ]
 
   #only(2)[
@@ -659,7 +658,7 @@
   #pause
   Usually, we assume that the errors are normally distributed and independent of $X_i$ :
 
-  $epsilon_i tilde cal(N)(0, sigma^2)$ and $epsilon_i tack.t.double X_i$
+  $epsilon_i tilde cal(N)(0, sigma^2)$ and $epsilon_i tack.tt X_i$
 
   Model typically fitted by linear algebra methods @hastie2009elements.
 ]
@@ -842,7 +841,7 @@
     ))[
     - Transform text data into numerical vectors
     - Projection into an adapted feature space:\ good notion of distance
-    - Easy to use (but computational-heavy) with #link("https://skrub-data.org/stable/reference/generated/skrub.TextEncoder.html#skrub.TextEncoder")[skrub `Texencoder`]
+    - Easy to use (but computational-heavy) with #link("https://skrub-data.org/stable/modules/column_level_featurizing/feature_engineering_categorical.html")[skrub `Texencoder`]
   ][
     #figure(
       image("img/penalized_linear_models/ken_embeddings.png", width: 80%),
@@ -966,7 +965,7 @@
 
   #hyp_box(title: [Assumption 1: Linear model with high dimension])[
 
-    $Y = X beta_0 + epsilon$, #h(1em) $epsilon tack.t.double X$ and $X in RR^(n times p)$ with $n << p$
+    $Y = X beta_0 + epsilon$, #h(1em) $epsilon tack.tt X$ and $X in RR^(n times p)$ with $n << p$
   ]
 
   #hyp_box(title: [Assumption 2: (approximate) sparsity])[
@@ -1184,6 +1183,32 @@
   == 1b) Common pitfalls in the interpretation of coefficients of linear models
 
   - url: https://straymat.github.io/causal-ml-course/practical_sessions.html
+]
+
+#slide(title: [What remains important and hard to automate?])[
+  #set par(justify: false)
+  #text(size: 0.75em)[#table(
+    columns: (auto, 1fr, 1fr, 1fr),
+    inset: (x: 0.5em, y: 0.4em),
+    stroke: none,
+    align: left,
+    table.header([], [*Before*], [*Now*], [*What does not change*]),
+    table.hline(),
+    [*Developer*],
+    [write the code, debug it, read the docs],
+    [specify, delegate, review, integrate],
+    [abstract, review, design systems],
+
+    [*Data analyst / economist*],
+    [implement, write, survey the literature],
+    [link questions and data, multiply tests (does the fact hold?), check],
+    [choose the questions, understand, communicate (to humans)],
+  )]
+
+  #align(center)[*Coding costs almost nothing anymore.*]
+  #align(center)[*What remains: the question and the understanding --- convincing yourself and communicating.*]
+
+  #text(size: 0.6em, fill: gray)[Source: adapted from @fijalkow2026llm]
 ]
 
 

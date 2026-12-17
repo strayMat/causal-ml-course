@@ -8,10 +8,15 @@
 #import "@preview/codly-languages:0.1.10": * // Code highlighting for Typst
 #codly(languages: codly-languages)
 #import "@preview/showybox:2.0.4": showybox
+#import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node // for the agent diagram
+#import "@preview/cetz:0.3.4" // for the gradient descent schema
 
 #import themes.metropolis: *
 
-#show: metropolis-theme//.with(footer: [ENSAE, Introduction course])
+#show: metropolis-theme.with(
+  // sections (=), subsections (==), then slides
+  config-common(slide-level: 3, new-subsection-slide-fn: new-section-slide.with(level: 2)),
+)//.with(footer: [ENSAE, Introduction course])
 
 // Make the paper dimensions fit for a presentation and the text larger
 //#set page(paper: "4:3")
@@ -873,31 +878,235 @@
 ]
 
 
-= A quick word on other families of models
+// Next-token prediction illustration (illustrative probabilities, not from a real model)
+#let c-prompt = rgb("#7b3fa0") // purple, shared with the term "Prompt"
+#let c-model = rgb("#2f6db5") // blue: the model and its prediction
+#let c-harness = rgb("#2e8b57") // green: the harness
+#let llm-model(body) = text(fill: c-model, body)
+#let llm-harness(body) = text(fill: c-harness, body)
 
-#slide(title: "Other well known families of models")[
+#let next-token(prompt, candidates) = {
+  set par(justify: false)
+  set text(size: 0.65em)
+  block(width: 100%, inset: 0.6em, radius: 4pt, fill: c-prompt.lighten(90%), stroke: c-prompt)[
+    *#text(fill: c-prompt)[_Prompt_]* \
+    #prompt #box(
+      fill: c-model.lighten(80%),
+      inset: (x: 0.3em),
+      outset: (y: 0.2em),
+      radius: 2pt,
+    )[*#text(fill: c-model)[?]*]
+  ]
+  v(0.3em)
+  align(center, text(
+    fill: gray.darken(30%),
+  )[#sym.arrow.b the model computes the probability of each possible continuation])
+  v(0.3em)
+  grid(
+    columns: (auto, 1fr),
+    column-gutter: 0.6em,
+    row-gutter: 0.45em,
+    align: (right + horizon, left + horizon),
+    ..candidates
+      .enumerate()
+      .map(((i, (word, p))) => (
+        if i == 0 { [*#text(fill: c-model)[#word]*] } else { word },
+        [#box(width: p * 80%, height: 0.8em, fill: if i == 0 { c-model } else { gray.lighten(40%) }) #h(0.3em) #calc.round(p * 100) %],
+      ))
+      .flatten(),
+  )
+}
 
-  == Generalized linear models
-  Link an OLS ($X beta$) to the parameters of various probability distributions.\
-  Examples: Poisson regression (for count data), logistic regression.
 
-  #pause
-  == Kernels: support vector machines, gaussian processes
-  Local methods with appropriate basis functions (kernels).\
-  Kernels are often chosen with expert knowledge.
+= A primer on deep learning
 
-  #pause
-  == Deep neural networks (deep learning)
-  Iterative layers of parametrized basis functions: eg. $bb(1)[w X + b >= 0]$\
-  Trainable by gradient descent: each layer should be differentiable.\
-  Training with backpropagation ie. automatic differentiation and gradient methods.
+#slide(title: "Deep learning: a composition of simple layers")[
+  #grid(
+    columns: (1.4fr, 1fr),
+    column-gutter: 1em,
+    align: horizon,
+    [
+      #set par(justify: false)
+      #set text(size: 0.85em)
+      - Neural network : #alert[composition of $L$ simple learners] (layers):
+      #eq(size: 1.1em)[$f_theta (x) = f_L compose dots.c compose f_2 compose f_1 (x)$]
+      - Parameters $theta$: ie. weights of all the layers, *learned*.
+      #pause
+      - Architectures differ by their layers and how they are stacked:
+        - convolutions for images
+        - #alert[attention] for text: the transformer (right)
+      - Each block is repeated $N$ times: depth.
+    ],
+    [
+      #figure(
+        image("img/flexible_models/transformer_vaswani2017.png", height: 80%),
+        caption: [Transformer architecture @vaswani2017attention],
+      )
+    ],
+  )
 ]
 
+// Fully connected network drawn with fletcher: 3 inputs, 4 hidden units, 1 output
+#let dense-network = {
+  let n-in = 3
+  let n-hid = 4
+  let y-of(i, n) = (i - (n - 1) / 2) * 0.9
+  let unit(pos, body, color) = node(pos, body, shape: circle, radius: 0.8em, fill: color.lighten(75%), stroke: color)
+  diagram(
+    spacing: (3.2em, 1em),
+    edge-stroke: 0.6pt + gray,
+    ..range(n-in).map(i => unit((0, y-of(i, n-in)), $x_#(i + 1)$, blue)),
+    ..range(n-hid).map(j => unit((1, y-of(j, n-hid)), $h_#(j + 1)$, orange)),
+    unit((2, 0), $hat(y)$, green),
+    ..range(n-in).map(i => range(n-hid).map(j => edge((0, y-of(i, n-in)), (1, y-of(j, n-hid)), "-|>"))).flatten(),
+    ..range(n-hid).map(j => edge((1, y-of(j, n-hid)), (2, 0), "-|>")),
+  )
+}
 
-#slide(title: "A word on deep learning")[
+// Causal self-attention drawn with fletcher: each output z_t mixes the tokens s <= t.
+// The edges into the last output are highlighted in orange.
+#let attention-layer = {
+  let tokens = ("Insee", "publishes", "the", "rate")
+  let n = tokens.len()
+  diagram(
+    spacing: (0.6em, 3.2em),
+    edge-stroke: 0.6pt + gray,
+    ..range(n).map(s => node(
+      (s, 1),
+      text(size: 0.7em)[#tokens.at(s) \ $x_#(s + 1)$],
+      shape: rect,
+      width: 4.6em,
+      corner-radius: 4pt,
+      fill: blue.lighten(75%),
+      stroke: blue,
+    )),
+    ..range(n).map(t => node(
+      (t, 0),
+      $z_#(t + 1)$,
+      shape: circle,
+      radius: 0.8em,
+      fill: orange.lighten(75%),
+      stroke: orange,
+    )),
+    ..range(n)
+      .map(t => range(t + 1).map(s => if t == n - 1 {
+        edge((s, 1), (t, 0), "-|>", stroke: 1.2pt + orange)
+      } else {
+        edge((s, 1), (t, 0), "-|>")
+      }))
+      .flatten(),
+  )
+}
+
+#slide(title: "Two building blocks: dense and attention layers")[
+  #set par(justify: false)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1.5em,
+    row-gutter: 0.6em,
+    align: center + horizon,
+    [*Fully connected (dense) layer*], [*Causal self-attention layer*],
+    box(height: 9em, dense-network), box(height: 9em, attention-layer),
+    $ h = sigma(W x + b) $, $ z = "softmax"((Q K^T) / sqrt(d)) V $,
+  )
+]
+
+// 1D gradient descent: loss curve with a minimum, successive steps going downhill
+#let gd-schema = cetz.canvas(length: 1.6cm, {
+  import cetz.draw: *
+  let loss(t) = 0.5 * calc.pow(t - 2.8, 2) + 0.3
+  // axes
+  line((0, 0), (5.2, 0), mark: (end: "stealth"), stroke: 0.8pt)
+  line((0, 0), (0, 3.9), mark: (end: "stealth"), stroke: 0.8pt)
+  content((5.2, -0.3), $theta$)
+  content((-0.2, 3.85), $cal(L)(theta)$, anchor: "west")
+  // loss curve
+  line(..range(4, 53).map(i => (i / 10, loss(i / 10))), stroke: 1.5pt + blue)
+  // minimum
+  line((2.8, 0), (2.8, loss(2.8)), stroke: (dash: "dashed", paint: gray))
+  content((2.8, -0.3), $theta^star$)
+  // gradient descent steps
+  let steps = (0.6, 1.6, 2.2, 2.5)
+  for i in range(steps.len() - 1) {
+    line(
+      (steps.at(i), loss(steps.at(i))),
+      (steps.at(i + 1), loss(steps.at(i + 1))),
+      mark: (end: "stealth"),
+      stroke: 1.2pt + orange,
+    )
+  }
+  for (i, t) in steps.enumerate() {
+    circle((t, loss(t)), radius: 0.07, fill: orange, stroke: none)
+  }
+  content((steps.at(0), -0.3), $theta_0$)
+  line((steps.at(0), 0), (steps.at(0), loss(steps.at(0))), stroke: (dash: "dotted", paint: gray))
+  content((1.2, loss(1.1) + 0.2), text(fill: orange)[$- eta nabla cal(L)(theta_0)$], anchor: "south-west")
+})
+
+#slide(title: "Training: gradient descent and backpropagation")[
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    align: horizon,
+    [
+      #set par(justify: false)
+      #set text(size: 0.85em)
+      - Learn $theta$ by minimizing the loss on the data:
+      #eq(size: 1.1em)[$cal(L)(theta) = 1/n sum_(i=1)^n ell(f_theta (x_i) - y_i)$]
+      - #alert[Gradient descent]: go downhill, step by step
+      #eq(size: 1.1em)[$theta arrow.l theta - eta nabla cal(L)(theta)$]
+      #pause
+      - #alert[Backpropagation] @rumelhart1986learning: computes $nabla cal(L)$ for all the layers with the chain rule, from the output back to the input (#link(<backprop-details>)[details in appendix])
+      - In practice: automatic differentiation (PyTorch, JAX)
+    ],
+    align(center, gd-schema),
+  )
+]
+
+#slide(title: "What is a Large Language Model (LLM)?")[
+  #grid(
+    columns: (1.25fr, 1fr),
+    column-gutter: 1.2em,
+    align: top,
+    [
+      #set par(justify: false)
+      #set text(size: 0.72em)
+      - *Task*: #alert[next-token prediction] $p_theta (x_(t+1) | x_1, dots, x_t)$, learned on huge text corpora (no labels needed)
+      - *Architecture*: #alert[decoder-only transformer] @vaswani2017attention
+        + Tokens #sym.arrow embedding vectors
+        + $L$ blocks of [causal self-attention + dense layers]
+        + Softmax over the vocabulary
+      #pause
+      - *Generation*: pick a token, append it, repeat (autoregressive)
+      - *Training*: gradient descent + backpropagation, billions of parameters
+    ],
+    [
+      #next-token(
+        [Every quarter, Insee publishes the rate of],
+        (
+          ("unemployment", 0.62),
+          ("growth", 0.17),
+          ("poverty", 0.08),
+          ("births", 0.05),
+          ("…", 0.08),
+        ),
+      )
+      #align(center, text(
+        size: 0.5em,
+        fill: gray,
+      )[Illustrative probabilities.])
+    ],
+  )
+  #v(0.3em)
+  #text(
+    size: 0.6em,
+  )[To go further: #link("https://github.com/nathanael-fijalkow/LLM-Course")[Foundations of LLMs, MVA course] @fijalkow2026llm]
+]
+
+#slide(title: "Success of deep learning")[
 
   #grid(columns: (1fr, 1fr), gutter: 3mm)[
-    === Success of deep learning
+
     🔸 For images: Convolutional Neural Network (CNN) architecture @russakovsky2015imagenet,\
     🔸 For text: transformer architecture @vaswani2017attention,\
     🔸 For protein folding: transformer architecture @jumper2021highly\
@@ -917,22 +1126,22 @@
 
 
 #slide(title: [Answer 1: Limited data settings (typically $N approx 1$ million)])[
-  - Typically #only(1)[in economics] (but also in industry), we have a limited number of observations
+  - Typically in economics (but also in industry), we have a limited number of observations
 
   #figure(
-    image("img/flexible_models/2020_kdd_dataset_sizes.png", width: 65%),
-    caption: [Typical dataset are mid-sized. This does not change with time. #footnote("https://www.kdnuggets.com/2020/07/poll-largest-dataset-analyzed-results.html")],
+    image("img/flexible_models/2020_kdd_dataset_sizes.png", height: 62%),
+    caption: [Typical datasets are mid-sized. This does not change with time (#link("https://www.kdnuggets.com/2020/07/poll-largest-dataset-analyzed-results.html")[KDnuggets poll, 2020]).],
   )
 ]
 
-#slide(title: "Answer 2: Deep learning underperforms on data tables")[
+#slide(title: "Answer 2: Deep learning underperformed on data tables")[
 
   === Tailored deep learning architectures lack appropriate prior of tabular data @grinsztajn2022tree
 
   #figure(image("img/flexible_models/tree_outperforms_dl.png", width: 83%))
 ]
 
-#slide(title: "Nuance: recent work using deep learning for tabular data")[
+#slide(title: "But ! Recent work using deep learning for tabular data")[
   #grid(columns: (1fr, 1fr), gutter: 3mm)[
     === Learning appropriate representations (prior) of tabular data
 
@@ -955,7 +1164,7 @@
 
     #uncover(2)[
       - Allow ICL with few examples.
-      - But requires large computational resources and is outperform rapidly when number of samples grows.
+      - But requires large computational resources and is outperformed when number of samples grows.
     ]
   ][
     #figure(image("img/flexible_models/tabula8B.png", width: 80%))
@@ -975,6 +1184,229 @@
   ]
 ]
 
+== Coding with LLMs
+
+// Adapted from the talk "Grands modèles de langage (LLM) pour le code" (2027-01-14),
+// itself inspired by C. Couralet (SSPLab), "Un harnais pour agents de code", SSPHub, Dec. 2026.
+
+#slide(title: [Writing code with an LLM: three shifts @couralet2026harnais])[
+  #let age(title, date, image-path) = align(center)[
+    *#title* \
+    #text(size: 0.7em)[#date]
+    #v(0.2em)
+    #image(image-path, width: 90%)
+  ]
+
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    gutter: 1em,
+    age([Autocompletion], [2021 · GitHub Copilot], "img/llm/trois_ages_autocompletion.png"),
+    age([Chat], [late 2022 · ChatGPT], "img/llm/trois_ages_chat.png"),
+    age([Agent], [2025 · Claude Code, OpenCode…], "img/llm/trois_ages_agent.png"),
+  )
+
+  At each step, the LLM is the same, but the context and the tools change.
+]
+
+// Step 1: quote; step 2: LLM + Prompt + illustration; step 3: Harness + equation
+#slide(title: [Definitions])[
+  // Wikipedia wording ("Intelligent agent"), after Russell & Norvig (2003), ch. 2
+  #text(size: 0.85em)[#quote(block: true)[
+    #alert("Intelligent agent"): an entity that perceives its environment, acts autonomously to achieve goals, and improves its performance by acquiring knowledge. @russell2003artificial
+  ]]
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1.5em,
+    align: top,
+    [
+      #set text(size: 0.75em)
+      #set par(justify: false)
+      #uncover("2-")[
+        In practice:
+        - *#llm-model[Large Language Model (LLM), or model]*: generative AI, predicts the continuation of a text
+        - *#text(fill: c-prompt)[Prompt]*: text sent to the model (instructions, context, question)
+      ]
+      #uncover("3-")[
+        - *#llm-harness[Harness]*: software linking the LLM to the execution environment (files, terminal, tools)
+
+        #align(center)[#text(size: 1.2em)[*Agent* = *#llm-harness[harness]* + *#llm-model[model]*]]
+      ]
+    ],
+    uncover("2-")[
+      #next-token(
+        [Every quarter, Insee publishes the rate of],
+        (
+          ("unemployment", 0.62),
+          ("growth", 0.17),
+          ("poverty", 0.08),
+          ("births", 0.05),
+          ("…", 0.08),
+        ),
+      )
+      #align(center, text(
+        size: 0.5em,
+        fill: gray,
+      )[Illustrative probabilities. The chosen word is appended to the text, and the process repeats.])
+    ],
+  )
+]
+
+// Diagram redrawn after slide 9 of Couralet (2026), "OpenCode" replaced by "Harness".
+// The components passed as arguments are highlighted in orange (current step).
+#let agent-diagram(..active) = {
+  let a = active.pos()
+  let outline-of(name, color) = if name in a { 3pt + orange } else { 1pt + color }
+  let fill-of(name, color) = if name in a { color.lighten(60%) } else { color.lighten(85%) }
+  let label(t, c) = [*#text(fill: c)[#t]*]
+  // positions: LLM on top, harness in the middle (wide), user and tools side by side at the bottom
+  let p-llm = (0.5, 0)
+  let p-harness = (0.5, 1)
+  let p-user = (0, 2)
+  let p-tools = (1, 2)
+  set text(size: 0.8em)
+  diagram(
+    spacing: (4em, 4em),
+    node-corner-radius: 6pt,
+    node-inset: 0.7em,
+    edge-stroke: 1.2pt + gray.darken(20%),
+    label-size: 0.9em,
+    node(
+      p-llm,
+      label("LLM", white),
+      fill: c-model,
+      stroke: outline-of("llm", c-model),
+      width: 8em,
+      height: 2.5em,
+      name: <llm>,
+    ),
+    node(
+      p-harness,
+      label("Harness", white),
+      fill: c-harness,
+      stroke: outline-of("harness", c-harness),
+      width: 19em,
+      height: 2.5em,
+      name: <harness>,
+    ),
+    node(
+      p-user,
+      label("User", black),
+      fill: fill-of("user", gray),
+      stroke: outline-of("user", gray),
+      width: 8.5em,
+      height: 4em,
+    ),
+    node(
+      p-tools,
+      [#label("Tools", black) \ #text(size: 0.85em)[terminal, files, _skills_]],
+      fill: fill-of("tools", gray),
+      stroke: outline-of("tools", gray),
+      width: 8.5em,
+      height: 4em,
+    ),
+    // straight arrows, two per link (there and back); snap-to connects to the harness edge
+    edge(p-harness, p-llm, "-|>", shift: 6pt, label-side: left, [context]),
+    edge(p-llm, p-harness, "-|>", shift: 6pt, label-side: left, [answer or \ tool call]),
+    edge(p-user, (0, 1), "-|>", shift: 6pt, label-side: left, snap-to: (auto, <harness>), [request]),
+    edge((0, 1), p-user, "-|>", shift: 6pt, label-side: left, snap-to: (<harness>, auto), [answer]),
+    edge((1, 1), p-tools, "-|>", shift: 6pt, label-side: left, snap-to: (<harness>, auto), [runs]),
+    edge(p-tools, (1, 1), "-|>", shift: 6pt, label-side: left, snap-to: (auto, <harness>), [result]),
+  )
+}
+
+// Worked example: main steps of an OpenCode session (16/12/2026)
+// "Table 1, Insee agricultural production" (model qwen4-35b-moe, 21 tool calls).
+#let agent-trace(code) = block(
+  width: 100%,
+  breakable: false,
+  inset: 0.5em,
+  radius: 4pt,
+  fill: rgb("#1e1e2e"),
+)[#set text(size: 1.05em, fill: rgb("#e0e0e0")); #no-codly(raw(code, block: true))]
+
+#slide(title: [What is an agent?], composer: (1.1fr, 1fr))[
+  #box(height: 85%)[#align(center + horizon)[
+    #only(1)[#agent-diagram("user")]
+    #only(2)[#agent-diagram("harness")]
+    #only(3)[#agent-diagram("llm")]
+    #only(4)[#agent-diagram("tools")]
+    #only(5)[#agent-diagram("harness", "llm", "tools")]
+    #only(6)[#agent-diagram("user")]
+  ]]
+][
+  #set text(size: 0.6em)
+  #set par(justify: false)
+  #block(height: 100%)[#align(top)[
+    + The *user* makes a request
+    #uncover("2-")[
+      + The *#llm-harness[harness]* assembles the context: system prompt, `AGENTS.md`, description of the tools and _skills_, history
+    ]
+    #uncover("3-")[
+      + The *#llm-model[LLM]* predicts the continuation: an answer, or a tool call request. *It runs nothing.*
+    ]
+    #uncover("4-")[
+      + The harness *runs the tool* (terminal, file read, _skill_) and appends the result to the context
+    ]
+    #uncover("5-")[+ *Loop* (2 → 4): the model rereads the whole context at each turn (this is where it gets costly)]
+    #uncover("6-")[+ When the LLM stops calling tools, the *answer* goes back to the user]
+
+    #v(0.4em)
+    #text(size: 0.8em, fill: gray)[Worked example: an OpenCode session]
+    #only(1)[#agent-trace(
+      "> Plot Supplementary Table 1 − Change in
+  agricultural production volumes from 2019
+  to 2026, at basic prices, from this url:
+  https://www.insee.fr/fr/statistiques/9200790",
+    )]
+    #only(2)[#agent-trace(
+      "context = system prompt + AGENTS.md
+        + tools: shell, read, grep, write…
+        + skills: insee-public-data, …
+        + the request",
+    )]
+    #only(3)[#agent-trace("LLM -> skill(\"insee-public-data\")
+LLM -> shell: curl https://www.insee.fr/…/9200790")]
+    #only(4)[#agent-trace("[denied] curl: Permission denied
+[ok]     Invoke-WebRequest -> insee_page.html")]
+    #only(5)[#agent-trace(
+      "grep insee_page.html   -> link ip2142.xlsx
+Invoke-WebRequest      -> ip2142.xlsx
+python: reads « Tableau complémentaire 1 »
+        encoding error -> fixes, reruns
+write plot_tabcomp1.py, then runs it
+read  the output PNG -> checks the rendering
+             … 21 tool calls in total",
+    )]
+    #only(6)[
+      // Figure produced by the agent
+      #align(center)[#box(stroke: 0.5pt + gray, image(
+        "img/llm/insee_ip2142_tabcomp1_production_agricole_volumes.png",
+        height: 52%,
+      ))]
+    ]
+  ]]
+]
+
+#slide(title: [Try it: OpenCode on the SSP Cloud], composer: (1fr, 1.3fr))[
+  #set par(justify: false)
+  #set text(size: 0.8em)
+  - *OpenCode*: an open-source harness, a coding agent in the terminal
+  - Works with *open-weight models* (eg. Qwen) served by *SSP Hub* on the SSP Cloud: #link("https://llm.lab.sspcloud.fr")[llm.lab.sspcloud.fr]
+][
+  #align(center + horizon)[#image("img/llm/opencode.png", width: 100%)]
+]
+
+#slide(title: [Configuration on the SSP Cloud (Onyxia)])[
+  #set par(justify: false)
+  #set text(size: 0.8em)
+  - *Setup*: in Onyxia, _My account_ #sym.arrow _AI_: choose the models used by OpenCode (and Continue) in your services #h(0.3em) #link("https://docs.onyxia.sh/admin-doc/ai-integration")[Onyxia documentation]
+  - *Benchmark of tools* and OpenCode on the SSP Cloud: #link("https://ssphub.fr/event/2026-12-network-day/#atelier-de-partage-le-vibecoding---benchmark-sur-les-tools-et-opencode-sur-sspcloud-insee")[presentation by Cédric Couralet (SSPLab)] @couralet2026harnais
+
+  #align(center)[#box(stroke: 0.5pt + gray, image("img/llm/onyxia_ai_providers.jpg", height: 58%))]
+  #align(center, text(size: 0.6em, fill: gray)[Source: #link("https://docs.onyxia.sh/admin-doc/ai-integration")[docs.onyxia.sh]])
+]
+
+
 = Python hands-on
 
 #slide(title: [To your notebooks 🧑‍💻!])[
@@ -989,4 +1421,42 @@
 #set text(size: 20pt, style: "italic")
 #slide[
   #bibliography
+]
+
+#set text(size: 22pt, style: "normal")
+
+#new-section-slide("Supplementary materials")
+
+#slide(title: "Other well known families of models")[
+
+  == Generalized linear models
+  Link an OLS ($X beta$) to the parameters of various probability distributions.\
+  Examples: Poisson regression (for count data), logistic regression.
+
+  #pause
+  == Kernels: support vector machines, gaussian processes
+  Local methods with appropriate basis functions (kernels).\
+  Kernels are often chosen with expert knowledge.
+]
+
+#slide(title: "Backpropagation: the equations")[
+  #only(1)[#metadata("backprop-details") <backprop-details>]
+  #set par(justify: false)
+  #set text(size: 0.85em)
+  - Minimize the empirical risk by #alert[(stochastic) gradient descent] on mini-batches:
+  #eq(
+    size: 1.1em,
+  )[$theta arrow.l theta - eta nabla_theta cal(L)(theta)$ #h(1em) with $cal(L)(theta) = 1/n sum_(i=1)^n l(y_i, f_theta (x_i))$]
+
+  #pause
+  - Backpropagation @rumelhart1986learning: the #alert[chain rule], applied layer by layer from the output to the input
+    + *Forward pass*: compute and store $z^((l)) = W^((l)) h^((l-1)) + b^((l))$, $h^((l)) = sigma(z^((l)))$ and the loss
+    + *Backward pass*: with $delta^((l)) = partial cal(L) \/ partial z^((l))$,
+      $
+        delta^((l-1)) = ((W^((l)))^T delta^((l))) dot.o sigma'(z^((l-1))) #h(2em) (partial cal(L)) / (partial W^((l))) = delta^((l)) (h^((l-1)))^T
+      $
+
+  #pause
+  - One backward pass costs about one forward pass, whatever the number of parameters.
+  - In practice, #alert[automatic differentiation] (PyTorch, JAX): every layer must be differentiable.
 ]
