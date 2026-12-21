@@ -82,22 +82,26 @@ Session 3 -- Potential outcomes, Directed Acyclic Graphs, confounder selection
   - :cite:t:`vanderweele2019principles`
 
 ===========================================================
-Session 4a -- Event studies: Causal methods for panel data
+Session 4a -- ML project: advanced use case / conditional pretrend
 ===========================================================
 
-- A causal approach to Difference-in-Differences
+- ML for extrapolation : model validation, interpretability, and calibration
 
-- Synthetic controls
+ - Event studies and Difference-in-Differences with machine learning
 
-- Interrupted time series analysis and state space models
+- Conditional pretrend: residualization to enforce parallel trends
 
-- Practical session: Comparison of different methods for panel data
+- Practical session: residual confounding in event studies
 
 - References:
 
  - :cite:t:`chernozhukov2024applied`, `chapter 4 <https://causalml-book.org/assets/chapters/CausalML_chap_4.pdf>`_
 
  - :cite:t:`gaillac2019machine`, Chapter 8
+
+ - :cite:t:`callaway2021difference`
+
+ - :cite:t:`de2020two`
 
 =====================================================
 Session 4b -- Double-lasso for statistical inference
