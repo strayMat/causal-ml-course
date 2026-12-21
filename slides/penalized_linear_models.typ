@@ -15,7 +15,7 @@
 #set par(justify: true)
 #set figure(numbering: none)
 //#show math.equation: set text(font: "Fira Math")
-#set strong(delta: 100)
+#show strong: it => text(fill: rgb("#1b7f5a"), weight: 700, it.body)
 #show figure.caption: set text(size: 18pt)
 
 #let c_control(body) = {
@@ -97,26 +97,26 @@
   #align(center)[_Causal inference with machine learning applied to clinical data_]
 
   - 2020-2025: Applied stats at Haute Autorité de santé
-  - #alert[2025-]: Data analyst at Insee, Dpt des Études Économiques et Environnementales
+  - *2025-*: Data analyst at Insee, Dpt des Études Économiques et Environnementales
 
-  === More from the #alert[machine learning] than #alert[economics] culture
+  === More from the *machine learning* than *economics* culture
 ]
 
 #slide(title: "Introduction of the course")[
   == Objectives
 
-  Important #alert[concepts and methods] of machine learning...
+  Important *concepts and methods* of machine learning...
 
-  Useful for #alert[empirical work] in economics.
+  Useful for *empirical work* in economics.
 
   #pause
   == Philosophy
 
-  - More #alert[intuitions] than equations
+  - More *intuitions* than equations
 
-  - Basics and #alert[references for formal understanding]
+  - Basics and *references for formal understanding*
 
-  - Focus on practical skills: coding #alert[design of experiments] (still needed with AI) 👩‍💻
+  - Focus on practical skills: coding *design of experiments* (still needed with AI) 👩‍💻
 ]
 
 #slide(title: "Course syllabus")[
@@ -143,8 +143,8 @@
 
   == Details
 
-  - #alert[Handing over] a notebook with code and comments on a github: (Python, R or stata)
-  - #alert[Presenting] your work in a 20-30 minutes oral during the last session.
+  - *Handing over* a notebook with code and comments on a github: (Python, R or stata)
+  - *Presenting* your work in a 20-30 minutes oral during the last session.
   - Details and datasets: #link("https://straymat.github.io/causal-ml-course/evaluation.html")
   - Inscription: email sent to every students.
 ]
@@ -162,7 +162,7 @@
 
 #slide(title: "Today's program")[
 
-  == #alert[Predictive inference] in high dimensions
+  == *Predictive inference* in high dimensions
   - Statistical learning basics
   - Regularized linear models for predictive inference
   - Better understand the scikit-learn library
@@ -240,7 +240,7 @@
   == Statistical/causal inference
 
   - Infer the effect of an intervention with a causal interpretation
-  - Powerful predictive models are used to regress "away" the relationship between the treatment/outcome and the confounders #linebreak() #alert[-> More on this in sessions on Double machine learning and Directed Acyclic Graphs.]
+  - Powerful predictive models are used to regress "away" the relationship between the treatment/outcome and the confounders #linebreak() *-> More on this in sessions on Double machine learning and Directed Acyclic Graphs.*
 ]
 
 #slide(title: "Do we need more than linear models?")[
@@ -344,7 +344,7 @@
 
   - Answering this question might be hard.
   - Goal: create models that generalize.
-  - The good way of framing the question is: #alert[how will the model perform on new data?]
+  - The good way of framing the question is: *how will the model perform on new data?*
 ]
 
 #slide(title: "Train vs test error: simple models")[
@@ -387,7 +387,7 @@
     #image("img/penalized_linear_models/splines_cubic_test.svg", width: 70%)
   ]
 
-  This trade-off is is called #alert[Bias variance trade-off].
+  This trade-off is is called *Bias variance trade-off*.
 
   - Let's recover it in the context of statistical learning theory.
 ]
@@ -396,16 +396,16 @@
 
   === Loss function
 
-  A #alert[loss function $ell$] defines the proximity between the predicted value $hat(y) = f(x)$ and the true value $y$: $ell(f(x), y)$
+  A *loss function $ell$* defines the proximity between the predicted value $hat(y) = f(x)$ and the true value $y$: $ell(f(x), y)$
 
   #pause
-  === Example, for continuous outcomes, the #alert[squared loss]
+  === Example, for continuous outcomes, the *squared loss*
   #align(center)[$ell(f(x), y) = (f(x) - y)^2$]
 
   #pause
   === Risk minimization
   We look into a (finite) family of candidate functions $f in cal(F)$,\
-  For the best possible function $f^star$, ie $f$ minimizing the #alert[risk or expected loss]\
+  For the best possible function $f^star$, ie $f$ minimizing the *risk or expected loss*\
   $cal(E)(f) = EE[(f(x) - y)^2]$:
 
   #pause
@@ -413,10 +413,10 @@
 ]
 
 #slide(title: "Empirical risk minimization: estimation error")[
-  - In finite sample regimes, #alert[the expectation $EE$ is not accessible] since we only have access to a finite number of data pairs
+  - In finite sample regimes, *the expectation $EE$ is not accessible* since we only have access to a finite number of data pairs
 
   #pause
-  - In practice, minimize the #alert[empirical risk] (average loss) $1/n sum_(i=1)^n (f(x_i) - y_i)^2$
+  - In practice, minimize the *empirical risk* (average loss) $1/n sum_(i=1)^n (f(x_i) - y_i)^2$
 
   #eq[$hat(f) = text("argmin")_(f in cal(F)) 1/n sum_(i=1)^n (f(x_i) - y_i)^2$]
 
@@ -625,7 +625,7 @@
 
 #slide(title: "Remaining of this session (and the next on predictive inference)")[
 
-  == #alert[Common model families suited to tabular data]
+  == *Common model families suited to tabular data*
 
   == Today
 

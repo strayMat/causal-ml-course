@@ -19,7 +19,7 @@
 #set par(justify: true)
 #set figure(numbering: none)
 //#show math.equation: set text(font: "Latin Modern Math")
-#set strong(delta: 100)
+#show strong: it => text(fill: rgb("#1b7f5a"), weight: 700, it.body)
 #show figure.caption: set text(size: 18pt)
 
 #let c_control(body) = {
@@ -110,11 +110,6 @@
   February, 17th, 2026
 ]
 
-#let alert = body => {
-  set text(fill: orange)
-  body
-}
-
 #outline(depth: 1)
 
 #set align(top)
@@ -185,7 +180,7 @@
 #slide(title: "Synthetic control example: plot the data")[
   #figure(image("img/pyfigures/scm_california_and_other_states.svg", width: 70%))
   #pause
-  💡 #alert[Force parallel trends] with a weighted average of other states that predicts well the pre-treatment trend of California (before $T_0=1988$).
+  💡 *Force parallel trends* with a weighted average of other states that predicts well the pre-treatment trend of California (before $T_0=1988$).
 ]
 
 #slide(title: "Synthetic control as weighted average of control outcomes")[
@@ -273,7 +268,7 @@
     #only(2)[
       Model: $underbrace(X_("treat"), p times 1) tilde underbrace(X_("control"), p times n_0) underbrace(w, n_0)$
     ]
-    #only(3)[#alert("-> Estimation with OLS")]
+    #only(3)[*-> Estimation with OLS*]
 
     #only((3, 4))[
       Prediction: $hat(Y)_("synth") = vec(Y_(t, j))_(t=1..T#linebreak()j=2..n_0+1) hat(w)$
@@ -301,9 +296,9 @@
   ]
 
   This solution is solved by running two optimization problems successively:
-  - #alert[Inner optimization] solving $w^*(V)= "argmin"_(w) ||X_("treat") - X_("control") w||_V^2$
+  - *Inner optimization* solving $w^*(V)= "argmin"_(w) ||X_("treat") - X_("control") w||_V^2$
 
-  - #alert[Outer optimization] solving $V^*= "argmin"_(V) "MSPE"(V)$
+  - *Outer optimization* solving $V^*= "argmin"_(V) "MSPE"(V)$
 ]
 
 #slide(title: "Synthetic controls: estimation without the outer optimization problem")[
@@ -579,7 +574,7 @@
 
   - ARIMA are (often) fitted with SSM optimization algorithms.
 
-  === #alert[Good reference]
+  === *Good reference*
   @murphy2022probabilistic[book 2, chap 29]
   s
 ]
@@ -826,7 +821,7 @@
 
   === The likelihood is jointly gaussian
 
-  #alert[Closed form formula] for the likelihood of the data under the model.
+  *Closed form formula* for the likelihood of the data under the model.
 
   #pause
 
@@ -1132,7 +1127,7 @@
 
   Introduced by @chernozhukov2021exact
 
-  - Recast the problem as #alert[counterfactual inference], i.e. predict: $Y_(i t)(0) "for" t>T_0$
+  - Recast the problem as *counterfactual inference*, i.e. predict: $Y_(i t)(0) "for" t>T_0$
 
   - Test hypothesis: $H_0$ eg. $H_0 = (0, 0, .., 0)$ ie no effect for $t > T_0$
 
@@ -1155,7 +1150,7 @@
 ]
 
 #slide(title: "Conformal inference: Fit a model and compute residuals")[
-  - Fit a counterfactual model on the #alert[full generated trajectory]: $hat(Y_t)$
+  - Fit a counterfactual model on the *full generated trajectory*: $hat(Y_t)$
 
   - Compute the residuals: $hat(u)_t = Y_t (0) - hat(Y)_t$
 ]

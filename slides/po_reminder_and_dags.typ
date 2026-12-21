@@ -18,7 +18,7 @@
 #set par(justify: true)
 #set figure(numbering: none)
 //#show math.equation: set text(font: "Fira Math")
-#set strong(delta: 100)
+#show strong: it => text(fill: rgb("#1b7f5a"), weight: 700, it.body)
 #show figure.caption: set text(size: 18pt)
 
 #let c_control(body) = {
@@ -106,7 +106,7 @@
   inference for LLM, causal representations... //#footnote[Eg. #link("https://nips.cc/virtual/2024/events/workshop")[neurips 2024 workshops]]
 
   // #pause
-  // #alert[This session:] Reminder on causal inference
+  // *This session:* Reminder on causal inference
   // - Importance of Directed Acyclic Graphs and causal status of covariates
 
 ]
@@ -168,7 +168,7 @@
   === How much will the price of a stock be tomorrow?
 
   #pause
-  #align(center)[#alert([Assumption]) Train and test data are drawn from the same distribution.]
+  #align(center)[*Assumption* Train and test data are drawn from the same distribution.]
 
 ]
 
@@ -293,7 +293,7 @@
 ]
 
 #slide(title: [Illustration: observational data])[
-  == Draw a population sample #alert[without] treatment status
+  == Draw a population sample *without* treatment status
   #figure(
     image("img/po_reminder_and_dags/sample_wo_oracles_gray.png", width: 83%),
     //caption: "DAG for a RCT: the treatment is independent of the confounders",
@@ -301,7 +301,7 @@
 ]
 
 #slide(title: [Illustration: observational data])[
-  == Draw a population sample #alert[with] treatment status
+  == Draw a population sample *with* treatment status
 
   #figure(
     image("img/po_reminder_and_dags/sample.svg", width: 67%),
@@ -624,7 +624,7 @@
 
 
   #pause
-  - #alert[Knowledge based] ie. cannot be validated with data //Still, there is some work on causal discovery, mostly based on conditional independence tests @glymour2019review.
+  - *Knowledge based* ie. cannot be validated with data //Still, there is some work on causal discovery, mostly based on conditional independence tests @glymour2019review.
     - Because of possibly unmeasured confounders
 
     - In practice: ask yourself if you have measured all the relevant variables that could influence both the treatment and
@@ -694,9 +694,9 @@
     )
   ]
 
-  - #alert[Graph:] A set of relations between nodes described by edges between those nodes.
-  - #alert[Directed:] Edges between nodes have direction. The direction of the arrow represents a cause-effect relationship.
-  - #alert[Acyclic:] : There are no cycles or loops in the causal structure. A variable can’t be a cause of itself.
+  - *Graph:* A set of relations between nodes described by edges between those nodes.
+  - *Directed:* Edges between nodes have direction. The direction of the arrow represents a cause-effect relationship.
+  - *Acyclic:* : There are no cycles or loops in the causal structure. A variable can’t be a cause of itself.
 ]
 
 #slide(title: "A cyclic graph")[
@@ -723,10 +723,10 @@
 
 #slide(title: "DAGs: nodes")[
 
-  - #alert[Nodes] represent random variables.
-  - #alert[Edges] between nodes symbolize causal effects (i.e. difference in potential outcomes). Here, $Y_(i)(a) != Y_(i) (a')$ for
+  - *Nodes* represent random variables.
+  - *Edges* between nodes symbolize causal effects (i.e. difference in potential outcomes). Here, $Y_(i)(a) != Y_(i) (a')$ for
     two different levels of $A_(i)$ because of the arrow from A to Y.
-  - #alert[Lack of edges] between nodes denotes the absence of a causal relationships.
+  - *Lack of edges* between nodes denotes the absence of a causal relationships.
 
   #grid(columns: (1fr, 2fr))[
     #align(center)[
@@ -753,7 +753,7 @@
 
 #slide(title: "DAGs: paths")[
 
-  - #alert[A path] between two nodes is a route that connects the two nodes following non-intersecting edges.
+  - *A path* between two nodes is a route that connects the two nodes following non-intersecting edges.
   - A path exists even if the arrows are not pointing in the good direction.
 
   - Two examples of paths between A and Y:
@@ -798,9 +798,9 @@
 
   #pause
   - We distinguish:
-    - #alert[Causal] paths: arrows are all in the same direction.
-    - From #alert[Non-causal] paths: arrows pointing in different directions
-  - When there is a causal path between two variables A and B, we say that B is a #alert[descendant] of A (it is causally
+    - *Causal* paths: arrows are all in the same direction.
+    - From *Non-causal* paths: arrows pointing in different directions
+  - When there is a causal path between two variables A and B, we say that B is a *descendant* of A (it is causally
     impacted by A)
 
   #pause
@@ -823,8 +823,8 @@
       )
     ],
     [
-      $A arrow Y$ is #alert[causal] #linebreak()
-      $Y arrow A$ is #alert[non-causal]
+      $A arrow Y$ is *causal* #linebreak()
+      $Y arrow A$ is *non-causal*
     ],
   )
 ]
@@ -865,7 +865,7 @@
 
   Three kinds of “triples" or paths with three nodes:  most basic building blocks for causal DAGs.
 
-  == First, a #alert[causal path] (or chain): $A arrow B arrow C$
+  == First, a *causal path* (or chain): $A arrow B arrow C$
 
 
   #pause
@@ -897,12 +897,12 @@
 
 #slide(title: "Three types of paths: mutual dependence")[
 
-  == Second, #alert[mutual dependence] or fork or confounder: $A arrow.l B arrow C$
+  == Second, *mutual dependence* or fork or confounder: $A arrow.l B arrow C$
 
 
   - A and C are not causally related but B is a common cause of both.
   - A and C are not independent, but are independent conditional on B.
-  - #alert[Not conditioning on X] introduces bias.
+  - *Not conditioning on X* introduces bias.
 
   #grid(columns: (1fr, 2fr))[
     #align(center)[
@@ -932,11 +932,11 @@
 
 #slide(title: "Three types of paths: collider")[
 
-  == Third, #alert[collider]: $A arrow B arrow.l C$
+  == Third, *collider*: $A arrow B arrow.l C$
 
   - A and C are both common causes of B : they collide into B.
   - A and C are independent, but *conditionnaly* dependent given B.
-  - #alert[Conditionning on B] introduces a spurious correlation between A and C.
+  - *Conditionning on B* introduces a spurious correlation between A and C.
 
   #grid(columns: (1fr, 2fr))[
     #align(center)[
@@ -1220,7 +1220,7 @@
   ]
 
   #pause
-  #alert[Identifying backdoor paths:] Backdoor paths from A to Y are all those paths that remain between A and Y after removing all arrows coming out of A.
+  *Identifying backdoor paths:* Backdoor paths from A to Y are all those paths that remain between A and Y after removing all arrows coming out of A.
 
   These paths are responsible for confounding bias: they imply association not causation.
 
@@ -1550,7 +1550,7 @@
 ]
 
 #slide(title: "Special types of variables: mediators")[
-  A #alert[mediator] block the path from the treatment to the outcome.
+  A *mediator* block the path from the treatment to the outcome.
   #grid(columns: (1fr, 2fr))[
     #align(center)[
       #fletcher-diagram(
@@ -1587,7 +1587,7 @@
 ]
 
 #slide(title: "Special types of variables: Effect modifier")[
-  An #alert[Effect modifier] influences the treatment effect on the outcome.
+  An *Effect modifier* influences the treatment effect on the outcome.
 
   #figure(image("img/po_reminder_and_dags/effect_modifier.svg", width: 20%))
 ]

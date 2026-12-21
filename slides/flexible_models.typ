@@ -24,7 +24,7 @@
 #set par(justify: true)
 #set figure(numbering: none)
 //#show math.equation: set text(font: "Fira Math")
-#set strong(delta: 100)
+#show strong: it => text(fill: rgb("#1b7f5a"), weight: 700, it.body)
 #show figure.caption: set text(size: 18pt)
 
 #let c_control(body) = {
@@ -291,7 +291,7 @@
 
 
 #slide(title: "What final model to use for new prediction?")[
-  - Often used in practice: #alert[refit on the full data] the model with the best hyper-parameters.
+  - Often used in practice: *refit on the full data* the model with the best hyper-parameters.
 
   #uncover((2, 3))[
     - Theoretically motivated: Aggregate outputs from the cross-validate estimators of the best model:
@@ -306,9 +306,9 @@
 #slide(title: [Naive cross-validation to select and estimate the best performances])[
   == Hyper-parameters selection is a kind of model fitting
 
-  Using a single loop of cross-validation, the #alert[full dataset] is used to:
-  - #alert[Select] the best hyper-parameters
-  - #alert[Estimate] the generalization performance of the selected model
+  Using a single loop of cross-validation, the *full dataset* is used to:
+  - *Select* the best hyper-parameters
+  - *Estimate* the generalization performance of the selected model
 
   #uncover((2, 3))[
     == ⚠️ Naive cross-validation can lead to overfitting and over-optimistic performance estimation
@@ -928,13 +928,13 @@
     [
       #set par(justify: false)
       #set text(size: 0.85em)
-      - Neural network : #alert[composition of $L$ simple learners] (layers):
+      - Neural network : *composition of $L$ simple learners* (layers):
       #eq(size: 1.1em)[$f_theta (x) = f_L compose dots.c compose f_2 compose f_1 (x)$]
       - Parameters $theta$: ie. weights of all the layers, *learned*.
       #pause
       - Architectures differ by their layers and how they are stacked:
         - convolutions for images
-        - #alert[attention] for text: the transformer (right)
+        - *attention* for text: the transformer (right)
       - Each block is repeated $N$ times: depth.
     ],
     [
@@ -1053,10 +1053,10 @@
       #set text(size: 0.85em)
       - Learn $theta$ by minimizing the loss on the data:
       #eq(size: 1.1em)[$cal(L)(theta) = 1/n sum_(i=1)^n ell(f_theta (x_i) - y_i)$]
-      - #alert[Gradient descent]: go downhill, step by step
+      - *Gradient descent*: go downhill, step by step
       #eq(size: 1.1em)[$theta arrow.l theta - eta nabla cal(L)(theta)$]
       #pause
-      - #alert[Backpropagation] @rumelhart1986learning: computes $nabla cal(L)$ for all the layers with the chain rule, from the output back to the input (#link(<backprop-details>)[details in appendix])
+      - *Backpropagation* @rumelhart1986learning: computes $nabla cal(L)$ for all the layers with the chain rule, from the output back to the input (#link(<backprop-details>)[details in appendix])
       - In practice: automatic differentiation (PyTorch, JAX)
     ],
     align(center, gd-schema),
@@ -1071,8 +1071,8 @@
     [
       #set par(justify: false)
       #set text(size: 0.72em)
-      - *Task*: #alert[next-token prediction] $p_theta (x_(t+1) | x_1, dots, x_t)$, learned on huge text corpora (no labels needed)
-      - *Architecture*: #alert[decoder-only transformer] @vaswani2017attention
+      - *Task*: *next-token prediction* $p_theta (x_(t+1) | x_1, dots, x_t)$, learned on huge text corpora (no labels needed)
+      - *Architecture*: *decoder-only transformer* @vaswani2017attention
         + Tokens #sym.arrow embedding vectors
         + $L$ blocks of [causal self-attention + dense layers]
         + Softmax over the vocabulary
@@ -1212,7 +1212,7 @@
 #slide(title: [Definitions])[
   // Wikipedia wording ("Intelligent agent"), after Russell & Norvig (2003), ch. 2
   #text(size: 0.85em)[#quote(block: true)[
-    #alert("Intelligent agent"): an entity that perceives its environment, acts autonomously to achieve goals, and improves its performance by acquiring knowledge. @russell2003artificial
+    *Intelligent agent*: an entity that perceives its environment, acts autonomously to achieve goals, and improves its performance by acquiring knowledge. @russell2003artificial
   ]]
   #grid(
     columns: (1fr, 1fr),
@@ -1443,13 +1443,13 @@ read  the output PNG -> checks the rendering
   #only(1)[#metadata("backprop-details") <backprop-details>]
   #set par(justify: false)
   #set text(size: 0.85em)
-  - Minimize the empirical risk by #alert[(stochastic) gradient descent] on mini-batches:
+  - Minimize the empirical risk by *(stochastic) gradient descent* on mini-batches:
   #eq(
     size: 1.1em,
   )[$theta arrow.l theta - eta nabla_theta cal(L)(theta)$ #h(1em) with $cal(L)(theta) = 1/n sum_(i=1)^n l(y_i, f_theta (x_i))$]
 
   #pause
-  - Backpropagation @rumelhart1986learning: the #alert[chain rule], applied layer by layer from the output to the input
+  - Backpropagation @rumelhart1986learning: the *chain rule*, applied layer by layer from the output to the input
     + *Forward pass*: compute and store $z^((l)) = W^((l)) h^((l-1)) + b^((l))$, $h^((l)) = sigma(z^((l)))$ and the loss
     + *Backward pass*: with $delta^((l)) = partial cal(L) \/ partial z^((l))$,
       $
@@ -1458,5 +1458,5 @@ read  the output PNG -> checks the rendering
 
   #pause
   - One backward pass costs about one forward pass, whatever the number of parameters.
-  - In practice, #alert[automatic differentiation] (PyTorch, JAX): every layer must be differentiable.
+  - In practice, *automatic differentiation* (PyTorch, JAX): every layer must be differentiable.
 ]

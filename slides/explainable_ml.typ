@@ -23,7 +23,7 @@
 #set par(justify: true)
 #set figure(numbering: none)
 //#show math.equation: set text(font: "Fira Math")
-#set strong(delta: 100)
+#show strong: it => text(fill: rgb("#1b7f5a"), weight: 700, it.body)
 #show figure.caption: set text(size: 18pt)
 
 #let c_control(body) = {
