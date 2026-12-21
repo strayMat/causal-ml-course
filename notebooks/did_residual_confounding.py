@@ -31,6 +31,9 @@ plt.switch_backend("Agg")  # Non-interactive backend: save and terminate
 FIG_DIR = Path("../slides/img/pyfigures")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
+# doubleml DR-DiD section (annex figure) is slow: set to True to rerun it
+RUN_DOUBLEML = False
+
 # Colors: blue for treated, orange for control
 COLOR_TREATED = "#1f77b4"  # matplotlib blue
 COLOR_CONTROL = "#ff7f0e"  # matplotlib orange
@@ -694,5 +697,84 @@ plt.tight_layout()
 fig.savefig(FIG_DIR / "did_overlap_diagnostic.png", dpi=100, bbox_inches="tight")
 fig.savefig(FIG_DIR / "did_overlap_diagnostic.svg", bbox_inches="tight")
 plt.close(fig)
+
+# %% [markdown]
+# # Doubly-robust DiD with `doubleml`
+#
+# `DoubleMLDIDMulti` (Callaway & Sant'Anna ATT(g, t), doubly-robust score of
+# Sant'Anna & Zhao, 2020) learns the conditional trend *in first differences*,
+# $g(X) = E[Y_t - Y_{pre} \mid X, \text{control}]$, plus a propensity score
+# $m(X)$, both cross-fitted with any scikit-learn learner. Group-time effects
+# are then aggregated into an event study. Event time convention: $e = 0$ is
+# the first treated period.
+
+# %%
+def fit_doubleml_event_study(df):
+    import pandas as pd
+    import doubleml as dml
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    df_dml = df.with_columns(
+        g=pl.when(pl.col("adoption_time") == -1)
+        .then(np.inf)
+        .otherwise(pl.col("adoption_time"))
+        .cast(pl.Float64)
+    ).select(["id", "t", "Y", "g", "X", "X2"])
+    dml_data = dml.data.DoubleMLPanelData(
+        pd.DataFrame(df_dml.to_dict(as_series=False)),
+        y_col="Y",
+        d_cols="g",
+        id_col="id",
+        t_col="t",
+        x_cols=["X", "X2"],
+        datetime_unit="M",
+    )
+    dml_did = dml.did.DoubleMLDIDMulti(
+        dml_data,
+        ml_g=make_boosting(),
+        ml_m=HistGradientBoostingClassifier(
+            max_iter=200, learning_rate=0.05, min_samples_leaf=10, random_state=42
+        ),
+        control_group="not_yet_treated",
+        gt_combinations="standard",
+        n_folds=5,
+    )
+    np.random.seed(42)  # doubleml draws its cross-fitting folds with np.random
+    dml_did.fit()
+    return dml_did.aggregate("eventstudy").aggregated_frameworks.summary
+
+
+def plot_doubleml_event_study(dml_es, fname="did_doubleml_boosting"):
+    fig, ax = plt.subplots(figsize=(6.5, 4.5))
+    dml_es = dml_es.set_axis(dml_es.index.astype(float))  # index is stored as strings
+    es = dml_es[(dml_es.index >= -4) & (dml_es.index <= 5)]
+    e = es.index.to_numpy(dtype=float)
+    ax.vlines(e, es["2.5 %"], es["97.5 %"], color="black", linewidth=1.5)
+    ax.scatter(e, es["coef"], color="black", s=35, zorder=3)
+    true_vals = [TRUE_EFFECT * 0.5 ** (k / HALF_LIFE) if k >= 0 else 0.0 for k in e]
+    ax.scatter(e, true_vals, marker="D", color="#2ca02c", s=80, zorder=1)
+    ax.axhline(0, color="black", linewidth=1)
+    ax.axvline(-0.5, color="black", linewidth=1, linestyle="--")
+    ax.legend(handles=[legend_handle], loc="upper left", fontsize=9)
+    ax.yaxis.grid(True, linestyle="--", linewidth=0.7, color="0.8")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.set_xticks(e)
+    ax.set_xlabel("Event time e (0 = first treated period)")
+    ax.set_ylabel("Estimate")
+    ax.set_title("doubleml DR-DiD (cross-fitted gradient boosting)")
+    ax.set_ylim(-2, 3.5)
+    plt.tight_layout()
+    fig.savefig(FIG_DIR / f"{fname}.png", dpi=100, bbox_inches="tight")
+    fig.savefig(FIG_DIR / f"{fname}.svg", bbox_inches="tight")
+    plt.close(fig)
+
+
+# Slow (~270 boosting fits: 2 learners x 5 folds x each (g, t)): off by default.
+# The slide figure did_doubleml_boosting.png was produced with RUN_DOUBLEML = True.
+if RUN_DOUBLEML:
+    dml_es = fit_doubleml_event_study(df)
+    print(dml_es.round(2))
+    plot_doubleml_event_study(dml_es)
 
 print("Done. Figures saved to:", FIG_DIR)

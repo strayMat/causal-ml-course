@@ -131,9 +131,10 @@
   - Understand the contribution of each predictor to the model's predictions.
 
   #pause
-  == 3. Double Machine Learning (DML) : remove residual confounding in observational studies
+  == 3. Double Machine Learning (DML) :
 
-  - Residual confounding in convincing designs : eg. removing pretrends in DiD.
+  - Residual confounding in convincing designs : \
+    - eg. conditional parallel trends in event studies. *Today*
 
   - Heterogeneous treatment effects (HTE). *Next sessions*
 ]
@@ -397,7 +398,7 @@
   )
 ]
 
-#slide(title: "Step 2: Selecting the best model")[
+#slide(title: "Step 2: Define the pipeline and select the best model")[
   #grid(
     columns: (1.05fr, 1.15fr),
     gutter: 0.8em,
@@ -742,7 +743,44 @@
   )
 ]
 
-= Remove residual confounding in event studies with ML
+#slide(title: "Recap: the main steps of a good ML project")[
+  #set text(size: 14pt)
+  #let step-card(emoji, num, title, desc, color) = {
+    box(
+      width: 100%,
+      fill: color.lighten(85%),
+      stroke: 1pt + color,
+      radius: 6pt,
+      inset: 8pt,
+    )[
+      #align(center)[
+        #text(size: 28pt)[#emoji]
+        #v(0.3em)
+        #text(fill: color.darken(30%), size: 15pt)[*#num. #title*]#linebreak()
+        #desc
+      ]
+    ]
+  }
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    gutter: 0.6em,
+    row-gutter: 0.6em,
+    step-card("📊", 1, "Assemble", [Data, variables, and exploratory data analysis], rgb("#2678d1")),
+    step-card("🔍", 2, "Build the pipeline", [Select the best model], rgb("#e8642c")),
+    step-card("✅", 3, "Validate", [Outer CV loop and selected model against a baseline], rgb("#3a9d5d")),
+
+    step-card("📈", 4, "Learning curve", [Does more data help?], rgb("#9b59b6")),
+    step-card("💡", 5, "Interpret", [Do the model mechanisms make sense?], rgb("#d39e57")),
+    step-card("🎯", 6, "Calibration", [Test distributional properties of the prediction values.], rgb("#57b4d3")),
+  )
+  #v(0.6em)
+  #text(size: 20pt, fill: rgb("#000000"))[
+    Steps 4–6 are *diagnosis steps*.\
+    Helper library: #link("https://docs.skore.probabl.ai/stable/")[`skore`] for model evaluation & diagnosis.
+  ]
+]
+
+= Conditional parallel trends
 
 #slide(title: "Event studies - Original motivation")[
 
@@ -988,11 +1026,11 @@
   == Can we enforce the parallel trend assumption?
 ]
 
-#slide(title: "Adjusting for pretrend confounding with residuals")[
+#slide(title: "Conditional parallel trends")[
   #set text(size: 17pt)
   #set par(justify: false)
 
-  *Intuition:* When treated and control units have different trends driven by observed covariates $X_i$ (a vector), raw parallel trends fail. We *residualize* the outcome to strip out the trend predicted by $X_i$ before running DiD.
+  *Intuition:* When treated and control units have different trends driven by observed covariates $X_i$ (a vector), raw parallel trends fail.\ We *residualize* the outcome to strip out the trend predicted by $X_i$ before running DiD.
 
   *Procedure (3 steps):*
   1. Estimate the untreated outcome $hat(m)(X_i, t) approx EE[Y_(i t) | X_i, t, D_(i t) = 0]$ (OLS or ML).
@@ -1001,13 +1039,13 @@
 
   #hyp_box(title: "Key caveats")[
     - Fit $hat(m)$ on *untreated* observations only ($D_(i t) = 0$: never- and not-yet-treated), otherwise it absorbs part of the effect.
-    - Flexible ML: *cross-fit* (predict each unit with a model not trained on it).
+    - Flexible ML: *cross-fit* (predict each unit with a model not trained on it) to avoid overfitting.
     - *Overlap*: untreated observations needed at every $(X_i, t)$ where treated units are (#link(<annex-overlap>)[annex]).
   ]
 ]
 
 #slide(title: "Simulation: staggered treatment with pretrends")[
-  #set text(size: 18pt)
+  #set text(size: 16pt)
   #grid(
     columns: (1fr, 1fr),
     gutter: 1em,
@@ -1023,18 +1061,20 @@
       - $gamma (X_(1 i)^2 + X_(1 i) X_(2 i)) dot t$: *non-linear* pretrend driven by covariates $X_i = (X_(1 i), X_(2 i))$
       - $tau_(k)$: dynamic effect at event time $k = t - t_i^("adopt")$ ($= 2 dot 0.5^k$ for $k >= 0$)
       - $D_(i t)$: treatment indicator
-
-      === Staggered adoption
-      - Cohorts adopt at $t = 3, 5, 7$, or never
-      - $X_(1 i) tilde cal(N)(0.5, 0.4^2)$ for all units; higher $X_(1 i)$ makes early adoption more likely (multinomial logit) $arrow.r$ confounding *with overlap*
     ],
     [
       #figure(
-        image("img/pyfigures/did_true_effect_path.png", width: 100%),
+        image("img/pyfigures/did_true_effect_path.png", width: 80%),
         caption: [True dynamic effect: starts at 2.0, half-life = 1 period.],
       )
     ],
   )
+
+  #pause
+
+  === Staggered adoption
+  - Cohorts adopt at $t = 3, 5, 7$, or never
+  - $X_(1 i) tilde cal(N)(0.5, 0.4^2)$; higher $X_(1 i)$ $arrow.r$ earlier adoption $arrow.r$ confounding *with overlap*
 ]
 
 #slide(title: "Simulated data: staggered adoption")[
@@ -1051,7 +1091,10 @@
     align: (left + horizon, center + horizon),
     [
       #set text(size: 18pt)
-      When aligned at treatment time (event time = 0), we observe a *clear common pretrend violation*: treated cohorts diverge from controls _before_ treatment.
+      When aligned at treatment time (event time = 0),\
+      *Clear common pretrend violation*: treated cohorts diverge from controls _before_ treatment.
+
+      -> Need for conditional parallel trends
     ],
     [
       #figure(
@@ -1077,16 +1120,15 @@
 
       - Unit fixed effects $alpha_i$ + time fixed effects $lambda_t$
       - Interaction of treatment with time-to-treatment dummies
-      - Reference period: $k = -1$ (last pre-treatment period)
-      - Plotted at $ell = k + 1$ (`did_multiplegt_dyn` convention): reference at $ell = 0$, first effect at $ell = 1$
 
       #v(0.5em)
-      Pretrends not so visible in placebo coeffs ($ell < 0$), but effects are biased.
+      Pretrends not so visible in placebo coeffs ($ell < 0$)\
+      But *biased effects* after treatment.
     ],
     [
       #figure(
         image("img/pyfigures/did_event_study_twfe_style.png", width: 100%),
-        caption: [TWFE event-study estimates. Flat placebos, biased effects.],
+        caption: [TWFE event-study estimates.],
       )
     ],
   )
@@ -1105,17 +1147,18 @@
         $hat(tau)_ell$ = DiD $ell$ periods after the switch
       ]
 
-      Compares switchers to their controls at each $ell$ (same convention: $ell = k + 1$):
+      Compares switchers to their controls at each $ell$:
       - *Switcher*: unit whose treatment status changes between $t-1$ and $t$.
       - *Control ("stayer")*: unit whose treatment status is unchanged between $t-1$ and $t$. It remains in the switcher's original state $d$.
 
       #v(0.5em)
-      Placebos show non-zero pretrends.
+      Placebos show *non-zero pretrends*.\
+      *Biased effects* after treatment.
     ],
     [
       #figure(
         image("img/pyfigures/did_event_study_wo_controls.png", width: 100%),
-        caption: [Event-study estimates. Placebos show non-zero pretrends.],
+        caption: [Event-study estimates.],
       )
     ],
   )
@@ -1141,20 +1184,20 @@
       #figure(
         image("img/pyfigures/did_resid_boosting.png", width: 90%),
       )
-      #text(size: 13pt)[#link(<annex-overlap>)[Failure without overlap in annex $arrow.r$]]
+      #text(size: 15pt)[⚠️ #link(<annex-overlap>)[Failure without overlap in annex $arrow.r$]]
     ],
   )
 ]
 
 #slide(title: "Why residualisation works?")[
   #set text(size: 18pt)
-  
+
   - *FWL (Frisch–Waugh–Lovell)*: the coefficient on $D$ in a joint regression of $Y$ on $D$ and $X$ equals the coefficient from regressing the residuals of $Y ~ X$ on the residuals of $D ~ X$. Residualising is not ad hoc.
-  
+
   - We can residualise with *a model of the treatment* $D ~ X$ *and* *a model of the outcome* $Y ~ X$: this is the *double machine learning* approach.
-  
+
   - Next sessions will detail the theory behind it in the general case.
-  
+
   - For event studies, the maths are in @callaway2021difference.
 ]
 
@@ -1174,6 +1217,7 @@
       == Packages
       - *Naive & efficient TWFE*: #link("https://pyfixest.org/")[`pyfixest`]
       - *More elaborated designs*: #link("https://credible-answers.github.io/packages.html")[credible-answers.github.io/packages]
+      - *Non-linear conditional trends (preferred)*: #link("https://docs.doubleml.org/stable/guide/models.html#difference-in-differences-models-did")[`doubleml`] @bach2022doubleml: doubly-robust DiD @santanna2020doubly with cross-fitted ML (#link(<annex-doubleml>)[annex])
 
       #v(0.5em)
       == Book
@@ -1205,7 +1249,7 @@
 #set text(size: 22pt, style: "normal")
 #show: appendix
 
-= Annex: Interpretability
+#heading(depth: 1, outlined: false)[Annex: Interpretability]
 
 #slide(title: "Definition of interpretability")[
   #metadata("annex-interpretability") <annex-interpretability>
@@ -1288,7 +1332,7 @@
     sampled subsets; *permutation-based SHAP*.
 ]
 
-= Annex: Failure of overlap in residualization
+#heading(depth: 1, outlined: false)[Annex: Failure of overlap in residualization]
 
 #slide(title: "No-overlap simulation: data generating process")[
   #metadata("annex-overlap") <annex-overlap>
@@ -1350,5 +1394,40 @@
   #figure(
     image("img/pyfigures/did_overlap_diagnostic.png", width: 95%),
     caption: [Treated points outside the cloud of untreated points require extrapolation.],
+  )
+]
+
+#heading(depth: 1, outlined: false)[Annex: Doubly-robust DiD with `doubleml`]
+
+#slide(title: [Same simulation with `doubleml`: doubly-robust DiD])[
+  #metadata("annex-doubleml") <annex-doubleml>
+  #grid(
+    columns: (1fr, 1.2fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      #set text(size: 16pt)
+      `DoubleMLDIDMulti` @bach2022doubleml: one ATT$(g, t)$ per cohort and period @callaway2021difference, aggregated in an event study.
+
+      #v(0.3em)
+      Doubly-robust score @santanna2020doubly, two cross-fitted learners:
+      - $g(X_i) = EE[Y_t - Y_("pre") | X_i, "control"]$: conditional trend *in first differences*
+      - $m(X_i)$: propensity score
+
+      #v(0.3em)
+      Here both are gradient boosting, controls = not-yet-treated.
+
+      #v(0.3em)
+      ✓ No pretrend; true effect inside every CI (but noisier than residualization)\
+      ✓ Valid inference accounting for nuisance estimation\
+      ✗ Still requires *overlap*\
+      ✗ Slower: 2 learners $times$ folds $times$ each $(g, t)$
+    ],
+    [
+      #figure(
+        image("img/pyfigures/did_doubleml_boosting.png", width: 100%),
+        caption: [Event time $e = 0$: first treated period ($e = ell - 1$).],
+      )
+    ],
   )
 ]
