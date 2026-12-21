@@ -35,5 +35,5 @@ Session 4a
 
 .. raw:: html
 
-   <iframe src="_static/slides/event_studies.pdf" width="100%" height="440px">
+   <iframe src="_static/slides/practical_ml_usage.pdf" width="100%" height="440px">
    </iframe>
