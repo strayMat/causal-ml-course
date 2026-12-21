@@ -488,6 +488,13 @@
 
 = Identification: List necessary information to answer the causal question
 
+#slide(title: "The credibility revolution in economics")[
+  #figure(
+    image("img/po_reminder_and_dags/goldsmith_pinkham_fig3.png", width: 90%),
+    caption: [Mention of identification strategies, quasi-experimental methods and administrative data in 31,500 NBER working papers @goldsmithpinkham2024tracking.],
+  )
+]
+
 #slide(title: [Identification: Build the causal model])[
 
   #quote(

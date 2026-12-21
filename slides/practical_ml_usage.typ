@@ -119,7 +119,6 @@
 ]
 
 
-#outline(depth: 1)
 
 #slide(title: "When to use ML in econometrics")[
   == 1. Generate predictions for out-of-sample data
@@ -139,6 +138,7 @@
   - Heterogeneous treatment effects (HTE). *Next sessions*
 ]
 
+#outline(depth: 1)
 
 #set align(top)
 
@@ -360,13 +360,13 @@
     gutter: 1em,
     [
       #figure(
-        image("img/agriphyto/carte_com_pred_avg_pond.png", width: 100%),
+        image("img/practical_ml_usage/carte_com_pred_avg_pond.png", width: 100%),
         caption: [Our ML predictions: commune-level surface-weighted IFT (2020).],
       )
     ],
     [
       #figure(
-        image("img/agriphyto/carte_IFT_solagro_2020.png", width: 80%),
+        image("img/practical_ml_usage/carte_IFT_solagro_2020.png", width: 80%),
         caption: [Existing solagro (Adonis) baseline map: IFT (2020).],
       )
     ],
@@ -390,7 +390,7 @@
     ],
     [
       #figure(
-        image("img/agriphyto/dist_survey_group.png", width: 100%),
+        image("img/practical_ml_usage/dist_survey_group.png", width: 100%),
         caption: [Observed IFT distribution by crop group in surveys.],
       )
     ],
@@ -433,7 +433,7 @@
     [
       #align(center + horizon)[
         #figure(
-          image("img/agriphyto/pipeline_sklearn.png", width: 100%),
+          image("img/practical_ml_usage/pipeline_sklearn.png", width: 100%),
           caption: [scikit-learn HTML diagram (`RandomizedSearchCV`).],
         )
       ]
@@ -448,9 +448,11 @@
   1. *Coefficient of determination ($R^2$)* — share of variance explained (higher is better, max 1):
     $ R^2 = 1 - (sum_(i=1)^n (y_i - hat(y)_i)^2) / (sum_(i=1)^n (y_i - dash(y))^2) $
 
+  #pause
   2. *Mean Absolute Error (MAE)* — average error in IFT units (lower is better):
     $ "MAE" = 1/n sum_(i=1)^n |y_i - hat(y)_i| $
 
+  #pause
   3. *Mean Absolute Percentage Error (MAPE)* — average relative error, in % (lower is better, computed for $y_i >= 0.1$):
     $ "MAPE" = 100/n sum_(i=1)^n |(y_i - hat(y)_i) / y_i| $
 ]
@@ -597,7 +599,7 @@
     ],
     [
       #figure(
-        image("img/agriphyto/compare_eval_by_year_IFTTOT_cat2022_barplot.png", width: 95%),
+        image("img/practical_ml_usage/compare_eval_by_year_IFTTOT_cat2022_barplot.png", width: 95%),
         caption: [Full model vs Solagro baseline across surveys.],
       )
     ],
@@ -610,72 +612,178 @@
     gutter: 1em,
     [
       #figure(
-        image("img/agriphyto/run_20261216_171452_cat2022_shap_beeswarm.png", width: 100%),
+        image("img/practical_ml_usage/run_20261216_171452_cat2022_shap_beeswarm.png", width: 100%),
         caption: [SHAP values on test set (top 30 features).],
       )
     ],
     [
       #set text(size: 18pt)
-      - *Top drivers:* Crop species (`ESPECE`), organic status (`BIO`), coordinates, parcel area, BNVD sales intensity, and summer weather (July soil moisture, June temp).
+      - *Top drivers:* Crop species (`ESPECE`), organic status (`BIO`), coordinates, parcel area, BNVD sales intensity, and summer weather (July soil moisture, June temp)
+      *🚀 Quite reasonable!*
 
       #v(0.6em)
       #hyp_box(title: "Warning")[
         Interpretability reflects *model predictive* associations only — *not* causal effects.
       ]
+
+      #v(0.4em)
+      #text(size: 15pt)[#link(<annex-interpretability>)[Details on interpretability, PDP & SHAP in annex $arrow.r$]]
     ],
   )
 ]
 
-#slide(title: "Step 5: Calibration")[
-  #align(center + horizon)[
-    #figure(
-      image(
-        "img/agriphyto/run_20261216_171452_cat2022_hexbin_observed_vs_predicted_by_year_crop_group.png",
-        width: 92%,
-      ),
-      caption: [Observed vs. predicted IFT (hexbin) by year and crop group on the test set.],
-    )
-  ]
+#slide(title: "Step 5 - calibration: Why it matters")[
+  #set text(size: 18pt)
+  #grid(
+    columns: (1.25fr, 0.85fr),
+    gutter: 1.2em,
+    align: (left + horizon, center + horizon),
+    [
+      - *Calibration:* predicted values should match observed values on average across the whole range:
+        $ EE[Y | hat(Y) = y] = y $
+      - *Common ML pitfall (regression to the mean):* tree ensembles & regularized models shrink extreme predictions toward the mean:
+        - Low values are *over-predicted*; high values are *under-predicted*.
+      - *Why it matters for econometrics:*
+        - Good $R^2$ can hide severe bias in the tails (e.g. high-exposure parcels).
+
+        - Happens when the distribution is not normal or with  heteroscedastic variance: see #link("https://scikit-learn.org/stable/auto_examples/linear_model/plot_poisson_regression_non_normal_loss.html")[`scikit-learn`: Poisson regression with non-normal loss]
+    ],
+    [
+      #figure(
+        image("img/pyfigures/calibration_illustration.svg", width: 100%),
+      )
+    ],
+  )
 ]
 
-= Motivation
+#slide(title: "Step 5 -Calibration in classification")[
+  #set text(size: 17pt)
+  #grid(
+    columns: (0.95fr, 1.15fr),
+    gutter: 1.2em,
+    align: (left + horizon, center + horizon),
+    [
+      - For a *classifier*, calibration means predicted probabilities match observed frequencies:
+        $ PP(Y = 1 | hat(p)(X) = p) = p $
+      - *Common failure modes:*
+        - *Logistic regression* (log-loss): usually well calibrated.
+        - *SVC / Random forest*: S-shaped curve (under-confident; probabilities pushed away from 0 and 1).
+        - *Naive Bayes*: inverse S-shape (over-confident; probabilities pushed toward 0 and 1).
+      - *Fix:* `CalibratedClassifierCV` (Platt scaling / sigmoid or isotonic regression).
+      - #link("https://scikit-learn.org/stable/modules/calibration.html")[`scikit-learn`: probability calibration]
+    ],
+    [
+      #figure(
+        image("img/practical_ml_usage/sphx_glr_plot_compare_calibration_001.png", width: 88%),
+        caption: [Reliability diagram & predicted probability histograms (source: scikit-learn).],
+      )
+    ],
+  )
+]
 
-#slide(title: "Setup - Estimation of the effect of a treatment when data is")[
+#slide(title: "Step 5 - Calibration issue on real data")[
+  #set text(size: 17pt)
+  #figure(
+    image(
+      "img/practical_ml_usage/eval_by_year_full_model_unseen_year_hexbin.png",
+      width: 100%,
+    ),
+    caption: [Observed vs. predicted IFT (hexbin) in the out-of-year evaluation.],
+  )
+  #v(0.2em)
+  - *Poorly calibrated pairs:* *2016 / 2019 / 2024 Vineyards (VITI)* (flat cloud, severe compression toward the mean — over-predicting low IFT, under-predicting high IFT) and *2022 Vegetables (LEG)* (strong under-prediction at high IFT).
+]
 
-  - Aggregated: country-level data such as employment rate, GDP...
-  #only(1)[
-    #figure(image("img/event_studies/aggregation_units.svg", width: 50%))
-  ]
+#slide(title: "Step 5 - Calibration : Potential solutions")[
+  #set text(size: 17pt)
+  #set par(justify: false)
+  #grid(
+    columns: (1fr, 1.1fr),
+    gutter: 1.2em,
+    align: (left + horizon, center + horizon),
+    [
+      - *1. Recalibration:* fit a post-hoc mapping $g(hat(Y)) approx Y$ on a held-out split (linear rescaling or isotonic regression) without retraining.
+        - #link(
+            "https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html",
+          )[`scikit-learn`: calibration curve]
 
-  #only((2, 3, 4, 5))[
-    - Longitudinal: multiple time periods (or repeated cross-sections)...
-  ]
-  #only(2)[
-    #figure(image("img/event_studies/multiple_time_periods.svg", width: 50%))
-  ]
+      #v(0.6em)
+      #uncover(2)[
+        - *2. Quantile regression:* predict conditional quantiles $Q_tau (Y | X)$ using the pinball loss instead of only $EE[Y | X]$.
+          - #link(
+              "https://scikit-learn.org/stable/auto_examples/linear_model/plot_quantile_regression.html",
+            )[`scikit-learn`: quantile regression]
+        #v(0.3em)
+        #set text(size: 10pt)
+        ```python
+        models = {
+            q: HistGradientBoostingRegressor(
+                loss="quantile", quantile=q
+            ).fit(X_train, y_train)
+            for q in [0.05, 0.5, 0.95]
+        }
+        ```
+      ]
+    ],
+    [
+      #only(1)[
+        #figure(
+          image("img/practical_ml_usage/sphx_glr_plot_calibration_curve_001.png", width: 100%),
+          caption: [Recalibration of Naive Bayes (source: scikit-learn).],
+        )
+      ]
+      #only(2)[
+        #figure(
+          image("img/practical_ml_usage/sphx_glr_plot_quantile_regression_002.png", width: 100%),
+          caption: [Quantile regression intervals (source: scikit-learn).],
+        )
+      ]
+    ],
+  )
+]
 
-  #only((3, 4, 5))[
-    - With multiple aggregated units: countries, firms, geographical regions...
-  ]
-  #only(3)[
-    #figure(
-      image("img/event_studies/geographic_units.png", width: 50%),
-      caption: [Figure from @degli2020can],
-    )
-  ]
+= Remove residual confounding in event studies with ML
 
-  #only((4, 5))[
-    - Staggered adoption of the treatment: units adopt the policy/treatment at different times...
-  ]
-  #only(4)[
-    #figure(image("img/event_studies/staggered_adoption.svg", width: 40%))
-  ]
+#slide(title: "Event studies - Original motivation")[
 
-  #only(5)[
-    This setup is known as:
-    #set align(center)
-    == *Panel data, event studies, longitudinal data, time-series data.*
-  ]
+  === Estimation of the effect of a treatment when data is
+
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      #only((1, 2, 3, 4))[
+        - *Longitudinal*: multiple time periods (or repeated cross-sections)...
+      ]
+      #only((2, 3, 4))[
+        - *Cohorts of treated units*: geographical areas, practitioner's patients...
+      ]
+      #only((3, 4))[
+        - *Multiple aggregated units*: countries, firms, geographical regions...
+      ]
+      #only(4)[
+        - *Staggered adoption* of the treatment: units adopt the policy/treatment at different times...
+      ]
+    ],
+    [
+      #only(1)[
+        #figure(image("img/practical_ml_usage/multiple_time_periods.svg", width: 100%))
+      ]
+      #only(2)[
+        #figure(image("img/practical_ml_usage/aggregation_units.svg", width: 100%))
+      ]
+      #only(3)[
+        #figure(
+          image("img/practical_ml_usage/geographic_units.png", width: 100%),
+          caption: [Figure from @degli2020can],
+        )
+      ]
+      #only(4)[
+        #figure(image("img/practical_ml_usage/staggered_adoption.svg", width: 100%))
+      ]
+    ],
+  )
 ]
 
 #slide(title: "Examples of event studies")[
@@ -711,8 +819,29 @@
   - *Regression discontinuity design:* the treatment is assigned based on a threshold of a continuous variable.
 ]
 
+#slide(title: "Event studies: most used methods in applied economics")[
+  #grid(
+    columns: (1fr, 2fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      #set text(size: 16pt)
+      The credibility revolutions @goldsmithpinkham2024tracking \
+      Share of papers by methods in 31,500 NBER working papers across\
+      - #text(fill: rgb("#2ca02c"), weight: "bold")[Applied micro],\
+      - #text(fill: rgb("#ff7f0e"), weight: "bold")[Finance],\
 
-= Reminder on difference-in-differences
+      - #text(fill: rgb("#1f77b4"), weight: "bold")[Macro / Others]
+
+      DiD 35% in applied micro and growing in 2025.
+    ],
+    [
+      #image("img/practical_ml_usage/goldsmith_pinkham_fig4.png", width: 88%)
+    ],
+  )
+]
+
+#heading(depth: 1, outlined: false)[Reminder on difference-in-differences]
 
 #slide(title: "Difference-in-differences")[
   == History
@@ -847,23 +976,239 @@
   - Extremely common in economics and quite simple to implement.
   - Can be extended to @wager2024causal
     - more than two time periods: exact same formulation
-    - staggered adoption of the treatment: a bit more complex
+    - staggered adoption of the treatment: see also @callaway2021difference
 
   #pause
   == Cons
-  - Strong assumptions: parallel trends and no anticipation.
-  - Does not account for heterogeneity of treatment effect over time @de2020two.
+  - Main assumptions: parallel trends and no anticipation.
+  - Need adjustment for robustness to heterogeneity of treatment effect over time @de2020two.
 
   #pause
 
-  == Can we force robust to the parallel trend assumption?
+  == Can we enforce the parallel trend assumption?
 ]
 
+#slide(title: "Adjusting for pretrend confounding with residuals")[
+  #set text(size: 17pt)
+  #set par(justify: false)
 
+  *Intuition:* When treated and control units have different trends driven by observed covariates $X_i$ (a vector), raw parallel trends fail. We *residualize* the outcome to strip out the trend predicted by $X_i$ before running DiD.
 
-= Interpretability basics
+  *Procedure (3 steps):*
+  1. Estimate the untreated outcome $hat(m)(X_i, t) approx EE[Y_(i t) | X_i, t, D_(i t) = 0]$ (OLS or ML).
+  2. Compute *individual residuals* $tilde(Y)_(i t) = Y_(i t) - hat(m)(X_i, t)$.
+  3. Apply the DiD / event-study estimator on $tilde(Y)_(i t)$ instead of $Y_(i t)$.
+
+  #hyp_box(title: "Key caveats")[
+    - Fit $hat(m)$ on *untreated* observations only ($D_(i t) = 0$: never- and not-yet-treated), otherwise it absorbs part of the effect.
+    - Flexible ML: *cross-fit* (predict each unit with a model not trained on it).
+    - *Overlap*: untreated observations needed at every $(X_i, t)$ where treated units are (#link(<annex-overlap>)[annex]).
+  ]
+]
+
+#slide(title: "Simulation: staggered treatment with pretrends")[
+  #set text(size: 18pt)
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 1em,
+    [
+      === Data generating process
+
+      #eq(size: 0.9em)[
+        $Y_(i t) = alpha_i + beta t + gamma (X_(1 i)^2 + X_(1 i) X_(2 i)) dot t + tau_(k) dot D_(i t) + epsilon_(i t)$
+      ]
+
+      - $alpha_i$: unit fixed effect
+      - $beta t$: common time trend
+      - $gamma (X_(1 i)^2 + X_(1 i) X_(2 i)) dot t$: *non-linear* pretrend driven by covariates $X_i = (X_(1 i), X_(2 i))$
+      - $tau_(k)$: dynamic effect at event time $k = t - t_i^("adopt")$ ($= 2 dot 0.5^k$ for $k >= 0$)
+      - $D_(i t)$: treatment indicator
+
+      === Staggered adoption
+      - Cohorts adopt at $t = 3, 5, 7$, or never
+      - $X_(1 i) tilde cal(N)(0.5, 0.4^2)$ for all units; higher $X_(1 i)$ makes early adoption more likely (multinomial logit) $arrow.r$ confounding *with overlap*
+    ],
+    [
+      #figure(
+        image("img/pyfigures/did_true_effect_path.png", width: 100%),
+        caption: [True dynamic effect: starts at 2.0, half-life = 1 period.],
+      )
+    ],
+  )
+]
+
+#slide(title: "Simulated data: staggered adoption")[
+  #figure(
+    image("img/pyfigures/did_staggered_pretrends.png", width: 80%),
+    caption: [Individual units colored by adoption cohort, with cohort means.],
+  )
+]
+
+#slide(title: "Aligned at treatment: clear pretrend violation")[
+  #grid(
+    columns: (1fr, 2fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      #set text(size: 18pt)
+      When aligned at treatment time (event time = 0), we observe a *clear common pretrend violation*: treated cohorts diverge from controls _before_ treatment.
+    ],
+    [
+      #figure(
+        image("img/pyfigures/did_staggered_pretrends_aligned.png", width: 100%),
+        caption: [Cohort means aligned at treatment.],
+      )
+    ],
+  )
+]
+
+#slide(title: "Naive TWFE event-study estimation : theory says it should fail")[
+  #set text(size: 18pt)
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      === TWFE with event-time interactions
+
+      #eq(size: 0.85em)[
+        $Y_(i t) = alpha_i + lambda_t + sum_(k != -1) tau_(k) dot D_(i t) dot bb(1)(t - t_i^("adopt") = k) + epsilon_(i t)$
+      ]
+
+      - Unit fixed effects $alpha_i$ + time fixed effects $lambda_t$
+      - Interaction of treatment with time-to-treatment dummies
+      - Reference period: $k = -1$ (last pre-treatment period)
+      - Plotted at $ell = k + 1$ (`did_multiplegt_dyn` convention): reference at $ell = 0$, first effect at $ell = 1$
+
+      #v(0.5em)
+      Pretrends not so visible in placebo coeffs ($ell < 0$), but effects are biased.
+    ],
+    [
+      #figure(
+        image("img/pyfigures/did_event_study_twfe_style.png", width: 100%),
+        caption: [TWFE event-study estimates. Flat placebos, biased effects.],
+      )
+    ],
+  )
+]
+
+#slide(title: "Event-study estimates: raw (pretrends visible)")[
+  #set text(size: 18pt)
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      === Estimator: de Chaisemartin & d'Haultfoeuille
+
+      #eq[
+        $hat(tau)_ell$ = DiD $ell$ periods after the switch
+      ]
+
+      Compares switchers to their controls at each $ell$ (same convention: $ell = k + 1$):
+      - *Switcher*: unit whose treatment status changes between $t-1$ and $t$.
+      - *Control ("stayer")*: unit whose treatment status is unchanged between $t-1$ and $t$. It remains in the switcher's original state $d$.
+
+      #v(0.5em)
+      Placebos show non-zero pretrends.
+    ],
+    [
+      #figure(
+        image("img/pyfigures/did_event_study_wo_controls.png", width: 100%),
+        caption: [Event-study estimates. Placebos show non-zero pretrends.],
+      )
+    ],
+  )
+]
+
+#slide(title: "Residualization: linear vs gradient boosting")[
+  #set text(size: 16pt)
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 1em,
+    [
+      === Linear model
+      Additive OLS on $X_(1 i)$, $X_(2 i)$, $t$: covariate terms absorbed by unit FE, $t$ by time FE $arrow.r$ *same estimates as raw DiD*.
+
+      #figure(
+        image("img/pyfigures/did_resid_linear.png", width: 90%),
+      )
+    ],
+    [
+      === Gradient boosting (cross-fitted)
+      Same features, fit on untreated observations: learns the non-linear trend $gamma (X_(1 i)^2 + X_(1 i) X_(2 i)) t$ without specifying it.
+
+      #figure(
+        image("img/pyfigures/did_resid_boosting.png", width: 90%),
+      )
+      #text(size: 13pt)[#link(<annex-overlap>)[Failure without overlap in annex $arrow.r$]]
+    ],
+  )
+]
+
+#slide(title: "Why residualisation works?")[
+  #set text(size: 18pt)
+  
+  - *FWL (Frisch–Waugh–Lovell)*: the coefficient on $D$ in a joint regression of $Y$ on $D$ and $X$ equals the coefficient from regressing the residuals of $Y ~ X$ on the residuals of $D ~ X$. Residualising is not ad hoc.
+  
+  - We can residualise with *a model of the treatment* $D ~ X$ *and* *a model of the outcome* $Y ~ X$: this is the *double machine learning* approach.
+  
+  - Next sessions will detail the theory behind it in the general case.
+  
+  - For event studies, the maths are in @callaway2021difference.
+]
+
+#slide(title: "Resources for Difference-in-Differences")[
+  #set text(size: 18pt)
+  #grid(
+    columns: (0.95fr, 1.15fr),
+    gutter: 1.2em,
+    align: (left + horizon, center + horizon),
+    [
+      == Which DiD estimator should I use?
+      #link(
+        "https://credible-answers.github.io/Which-Difference-in-Differences-estimator-should-I-use/",
+      )[credible-answers.github.io]
+
+      #v(0.5em)
+      == Packages
+      - *Naive & efficient TWFE*: #link("https://pyfixest.org/")[`pyfixest`]
+      - *More elaborated designs*: #link("https://credible-answers.github.io/packages.html")[credible-answers.github.io/packages]
+
+      #v(0.5em)
+      == Book
+      @de2026causal
+    ],
+    [
+      #figure(
+        image("img/practical_ml_usage/which_did_estimator.png", width: 100%),
+        caption: [credible-answers.github.io.],
+      )
+    ],
+  )
+]
+
+= Python hands-on
+
+#slide(title: "To your notebooks 🧑‍💻!")[
+  - url: https://github.com/strayMat/causal-ml-course/tree/main/notebooks
+]
+
+#set align(left)
+#set text(size: 20pt, style: "italic")
+
+#slide(title: "Bibliography")[
+  #bibliography
+]
+
+#set align(top)
+#set text(size: 22pt, style: "normal")
+#show: appendix
+
+= Annex: Interpretability
 
 #slide(title: "Definition of interpretability")[
+  #metadata("annex-interpretability") <annex-interpretability>
   - There is no formal mathematical definition of interpretability.
   - #def_box(title: [@miller2017explanation])[
       Interpretability is the degree to which a human can understand
@@ -889,8 +1234,6 @@
   - *Causality*: learning causal relationships
   - *Trust*: user confidence in the system
 ]
-
-= Partial dependence plots
 
 #slide(title: "Partial Dependence Plots (PDP)")[
   - Visualize the *average effect* of one or two features on the prediction
@@ -923,8 +1266,6 @@
     ]
 ]
 
-= SHAP values
-
 #slide(title: "SHAP: Shapley values for model predictions")[
   - From cooperative game theory @shapley1953value: split the "payoff"
     (the prediction) fairly among the players (the features).
@@ -947,15 +1288,67 @@
     sampled subsets; *permutation-based SHAP*.
 ]
 
-= Python hands-on
+= Annex: Failure of overlap in residualization
 
-#slide(title: "To your notebooks 🧑‍💻!")[
-  - url: https://github.com/strayMat/causal-ml-course/tree/main/notebooks
+#slide(title: "No-overlap simulation: data generating process")[
+  #metadata("annex-overlap") <annex-overlap>
+  #set text(size: 18pt)
+  Same outcome model as in the main simulation:
+  #eq[
+    $Y_(i t) = alpha_i + beta t + gamma (X_(1 i)^2 + X_(1 i) X_(2 i)) dot t + tau_(k) dot D_(i t) + epsilon_(i t)$
+  ]
+
+  Only the link between the covariate $X_(1 i)$ and the adoption cohort $g = t_i^("adopt")$ changes:
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 1.5em,
+    [
+      === Main simulation (overlap)
+      - $X_(1 i) tilde cal(N)(0.5, 0.4^2)$ for all units
+      - $P(g | X_(1 i))$: multinomial logit, early adoption more likely when $X_(1 i)$ is high
+      - Every cohort spans the whole range of $X_1$
+    ],
+    [
+      === Annex simulation (no overlap)
+      - $X_(1 i) tilde cal(N)(mu_g, 0.3^2)$, cohort-specific mean
+      - $mu_g = 1, 0.75, 0.5, 0.25$ for $g = 3, 5, 7$, never
+      - High-$X_1$ units are all early adopters
+    ],
+  )
+
+  #hyp_box(title: "Consequence")[
+    No untreated observation at (high $X_1$, late $t$): exactly where $hat(m)$ must predict the untreated outcome of the treated units.
+  ]
 ]
 
-#set align(left)
-#set text(size: 20pt, style: "italic")
+#slide(title: "Gradient boosting fails without overlap")[
+  #grid(
+    columns: (1fr, 1.3fr),
+    gutter: 1.5em,
+    align: (left + horizon, center + horizon),
+    [
+      #set text(size: 18pt)
+      Same cross-fitted gradient boosting as in the main simulation.
 
-#slide(title: "Bibliography")[
-  #bibliography
+      #v(0.5em)
+      - Trees cannot extrapolate: the prediction at (high $X_1$, late $t$) averages training rows with *smaller $X_1$ or earlier $t$*
+      - $arrow.r$ underestimates the trend: the pretrend leaks into the post-treatment residuals
+      - $arrow.r$ bias *grows with time since treatment*
+    ],
+    [
+      #figure(
+        image("img/pyfigures/did_resid_boosting_no_overlap.png", width: 100%),
+        caption: [DiD on boosting residuals, no-overlap simulation.],
+      )
+    ],
+  )
+]
+
+#slide(title: [Diagnostic: is there overlap in $(X_1, t)$?])[
+  #set text(size: 18pt)
+  Plot the training data of $hat(m)$ (untreated observations) against the points where it must predict (treated observations).
+  #figure(
+    image("img/pyfigures/did_overlap_diagnostic.png", width: 95%),
+    caption: [Treated points outside the cloud of untreated points require extrapolation.],
+  )
 ]

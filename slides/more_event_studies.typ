@@ -204,7 +204,7 @@
       Cf. @wager2024causal[chapter 7] for details on balancing estimators.
     ]
   ][
-    #figure(image("img/event_studies/scm_weighted_average.png", width: 100%))
+    #figure(image("img/more_event_studies/scm_weighted_average.png", width: 100%))
   ]
 
 ]
@@ -245,7 +245,7 @@
   #pause
   == This is called interpolation (vs extrapolation)
 
-  #figure(image("img/event_studies/extrapolation.png", width: 70%))
+  #figure(image("img/more_event_studies/extrapolation.png", width: 70%))
 
   #pause
   == Interpolation enforces regularization, thus limits overfitting
@@ -413,7 +413,7 @@
     - Comparator: Other states without SYG laws
     - Outcome: homicide rate
   ][
-    #figure(image("img/event_studies/scm_failure_map.png", width: 70%))
+    #figure(image("img/more_event_studies/scm_failure_map.png", width: 70%))
   ]
 
   #pause
@@ -423,7 +423,7 @@
 #slide(title: "Synthetic controls failure: appropriate controls")[
   === Focus only on states affected by the confounding events
 
-  #figure(image("img/event_studies/scm_failure_appropriate_control.png", width: 50%))
+  #figure(image("img/more_event_studies/scm_failure_appropriate_control.png", width: 50%))
 
   Comparison states: KS, MD, AL, CT -> also affected by the counfounding event.
 
@@ -432,7 +432,7 @@
 
 #slide(title: "Synthetic controls failure: data-driven controls with all comparison states")[
 
-  #figure(image("img/event_studies/scm_failure_data_driven_controls.png", width: 50%))
+  #figure(image("img/more_event_studies/scm_failure_data_driven_controls.png", width: 50%))
 
   SCM matches pre-treatment trends, fails to detect the confounding event.
 
@@ -480,7 +480,7 @@
 
 #slide(title: [Interrupted Time Series: illustration from @schaffer2021interrupted])[
 
-  #figure(image("img/event_studies/its_illustration.png", width: 65%))
+  #figure(image("img/more_event_studies/its_illustration.png", width: 65%))
 
   #set text(size: 18pt)
   $Y_t$: Dispensations of quetiapine, an anti-psychotic medicine.
@@ -809,7 +809,7 @@
 
     With $eta_t$ and $epsilon_t$ mean zero gaussian noise, sometimes with a specific covariance structure.
   ][
-    #figure(image("img/event_studies/complex_ssm.png", width: 90%))
+    #figure(image("img/more_event_studies/complex_ssm.png", width: 90%))
   ]
   Complex SSM DAG from the Causal Impact paper @brodersen2015inferring.
 ]
@@ -871,7 +871,7 @@
 #slide(title: "Example of ITS with ARIMA: the French antibiotics campaign of 2002-2007")[
   == Weekly reimbursed prescription of antibiotics in town
 
-  #figure(image("img/event_studies/sabuncu2009_fig1.png", width: 70%))
+  #figure(image("img/more_event_studies/sabuncu2009_fig1.png", width: 70%))
 
   Interventions during the months of october to march: $"month"(t) in M_0$.
 ]
@@ -890,7 +890,7 @@
 
 #slide(title: "Example of ITS with ARIMA: the French antibiotics campaign of 2002-2007")[
 
-  #figure(image("img/event_studies/sabuncu2009_fig4.png", width: 64%))
+  #figure(image("img/more_event_studies/sabuncu2009_fig4.png", width: 64%))
 
   #set text(size: 18pt)
   - #text(red)[Red curve: arima fitted with intervention]
@@ -928,7 +928,7 @@
   ```python
   from sklearn.model_selection import TimeSeriesSplit
   ```
-  #figure(image("img/event_studies/time_series_cv.png", width: 70%))
+  #figure(image("img/more_event_studies/time_series_cv.png", width: 70%))
 
   This avoids to use the future to predict the past.
 ]
@@ -945,10 +945,10 @@
     ]
   ][
     #only(1)[
-      #figure(image("img/event_studies/its_cofounding_event.png", width: 100%))
+      #figure(image("img/more_event_studies/its_cofounding_event.png", width: 100%))
     ]
     #only(2)[
-      #figure(image("img/event_studies/its_cofounding_event_controlled.png", width: 100%))
+      #figure(image("img/more_event_studies/its_cofounding_event_controlled.png", width: 100%))
     ]
     //Illustration from
   ]
@@ -1166,7 +1166,7 @@
 
   Same as permutting the data since SCM are invariant under the time series dimension.
 
-  #figure(image("img/event_studies/block-perm.png", width: 60%))
+  #figure(image("img/more_event_studies/block-perm.png", width: 60%))
 
   #align(center)[#text(size: 12pt)[Image from: Causal Inference for the Brave and True]]
 ]

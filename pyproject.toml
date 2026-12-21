@@ -5,7 +5,7 @@ description = "Mleco"
 authors = [{ name = "Matthieu Doutreligne", email = "matthieu.doutreligne@insee.fr" }]
 license = { text = "EUPL-v1.2" }
 readme = "README.md"
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.12,<3.16"
 keywords = []
 classifiers = [
     "Intended Audience :: Developers",

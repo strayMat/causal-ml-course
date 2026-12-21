@@ -1200,9 +1200,9 @@
   #grid(
     columns: (1fr, 1fr, 1fr),
     gutter: 1em,
-    age([Autocompletion], [2021 · GitHub Copilot], "img/llm/trois_ages_autocompletion.png"),
-    age([Chat], [late 2022 · ChatGPT], "img/llm/trois_ages_chat.png"),
-    age([Agent], [2025 · Claude Code, OpenCode…], "img/llm/trois_ages_agent.png"),
+    age([Autocompletion], [2021 · GitHub Copilot], "img/flexible_models/trois_ages_autocompletion.png"),
+    age([Chat], [late 2022 · ChatGPT], "img/flexible_models/trois_ages_chat.png"),
+    age([Agent], [2025 · Claude Code, OpenCode…], "img/flexible_models/trois_ages_agent.png"),
   )
 
   At each step, the LLM is the same, but the context and the tools change.
@@ -1380,7 +1380,7 @@ read  the output PNG -> checks the rendering
     #only(6)[
       // Figure produced by the agent
       #align(center)[#box(stroke: 0.5pt + gray, image(
-        "img/llm/insee_ip2142_tabcomp1_production_agricole_volumes.png",
+        "img/flexible_models/insee_ip2142_tabcomp1_production_agricole_volumes.png",
         height: 52%,
       ))]
     ]
@@ -1393,7 +1393,7 @@ read  the output PNG -> checks the rendering
   - *OpenCode*: an open-source harness, a coding agent in the terminal
   - Works with *open-weight models* (eg. Qwen) served by *SSP Hub* on the SSP Cloud: #link("https://llm.lab.sspcloud.fr")[llm.lab.sspcloud.fr]
 ][
-  #align(center + horizon)[#image("img/llm/opencode.png", width: 100%)]
+  #align(center + horizon)[#image("img/flexible_models/opencode.png", width: 100%)]
 ]
 
 #slide(title: [Configuration on the SSP Cloud (Onyxia)])[
@@ -1402,7 +1402,7 @@ read  the output PNG -> checks the rendering
   - *Setup*: in Onyxia, _My account_ #sym.arrow _AI_: choose the models used by OpenCode (and Continue) in your services #h(0.3em) #link("https://docs.onyxia.sh/admin-doc/ai-integration")[Onyxia documentation]
   - *Benchmark of tools* and OpenCode on the SSP Cloud: #link("https://ssphub.fr/event/2026-12-network-day/#atelier-de-partage-le-vibecoding---benchmark-sur-les-tools-et-opencode-sur-sspcloud-insee")[presentation by Cédric Couralet (SSPLab)] @couralet2026harnais
 
-  #align(center)[#box(stroke: 0.5pt + gray, image("img/llm/onyxia_ai_providers.jpg", height: 58%))]
+  #align(center)[#box(stroke: 0.5pt + gray, image("img/flexible_models/onyxia_ai_providers.jpg", height: 58%))]
   #align(center, text(size: 0.6em, fill: gray)[Source: #link("https://docs.onyxia.sh/admin-doc/ai-integration")[docs.onyxia.sh]])
 ]
 
