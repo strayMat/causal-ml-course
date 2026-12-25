@@ -1407,6 +1407,11 @@ read  the output PNG -> checks the rendering
 ]
 
 
+#slide(title: [When should you delegate to AI models?])[
+  #align(center)[#box(stroke: 0.5pt + gray, image("img/flexible_models/ai_delegation_matrix.jpg", height: 62%))]
+  #align(center, text(size: 0.6em, fill: gray)[Source: #link("https://paulgp.substack.com/p/will-ai-replace-rasprofessorseconomists")[Paul Goldsmith-Pinkham, _Will AI Replace RAs/Professors/Economists?_]])
+]
+
 = Python hands-on
 
 #slide(title: [To your notebooks 🧑‍💻!])[
